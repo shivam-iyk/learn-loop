@@ -9,10 +9,12 @@ import useAppStore from "../store";
 import type { ApiError } from "../services/api";
 import { ShieldAlert } from "lucide-react";
 import CustomEmptyState from "../components/CustomEmptyState";
+import { useApiErrorHandler } from "../hooks/error";
 
 function CreateCourse() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const handleError = useApiErrorHandler();
 
   const { courseId } = useParams();
   const [searchParams] = useSearchParams();
@@ -53,31 +55,8 @@ function CreateCourse() {
       queryClient.setQueryData(["course", courseId], data);
       navigate(`/create-course/${data?.id}/lessons`);
     },
-    onError: (error) => {
-      let message = error.message || "Something went wrong";
-      let description: string | undefined = undefined;
-
-      const errorCode = error?.errors?.[0];
-      if (error.message === "Validation Error") {
-        message = error.errors?.[0] || message;
-      } else {
-        switch (errorCode) {
-          case "COVER_IMAGE_REQUIRED":
-            message = "Please provide cover image";
-            break;
-          case "IMAGE_SIZE":
-            description = "Please try with a smaller file";
-            queryClient.invalidateQueries({ queryKey: ["courses"] });
-            break;
-          case "UPLOAD_FAILED":
-            message = "Image upload failed";
-            description = "Please try again later";
-            break;
-          case "ACTION_FAILED":
-            [message, description] = error.message?.split(",");
-            break;
-        }
-      }
+    onError: (err) => {
+      const { message, description } = handleError(err);
       toast.danger(message, {
         description,
       });
@@ -103,41 +82,8 @@ function CreateCourse() {
       queryClient.setQueryData(["course", courseId], data);
       navigate(`/create-course/${data?.id}/lessons`);
     },
-    onError: (error) => {
-      let message = error.message || "Something went wrong";
-      let description: string | undefined = undefined;
-
-      const errorCode = error?.errors?.[0];
-      if (error.message === "Validation Error") {
-        message = error.errors?.[0] || message;
-      } else {
-        switch (errorCode) {
-          case "COVER_IMAGE_REQUIRED":
-            message = "Please provide cover image";
-            break;
-          case "IMAGE_SIZE":
-            description = "Please try with a smaller file";
-            queryClient.invalidateQueries({ queryKey: ["courses"] });
-            break;
-          case "UPLOAD_FAILED":
-            message = "Image upload failed";
-            description = "Please try again later";
-            break;
-          case "NOT_FOUND":
-            message = "Something went wrong";
-            description = "Please try again later";
-            queryClient.invalidateQueries({ queryKey: ["courses"] });
-            break;
-          case "UNAUTHORIZED":
-            message = "Something went wrong";
-            description = "Please try again later";
-            queryClient.invalidateQueries({ queryKey: ["user"] });
-            break;
-          case "ACTION_FAILED":
-            [message, description] = error.message?.split(",");
-            break;
-        }
-      }
+    onError: (err) => {
+      const { message, description } = handleError(err);
       toast.danger(message, {
         description,
       });

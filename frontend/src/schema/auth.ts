@@ -35,5 +35,5 @@ export const confirmPasswordSchema = z
 
 export const otpSchema = z.coerce
   .number("Invalid OTP. Please enter a valid 6-digit OTP")
-  .min(100000, "OTP must be 6 digits")
+  .min(0, "OTP must be 6 digits")
   .max(999999, "OTP must be 6 digits");

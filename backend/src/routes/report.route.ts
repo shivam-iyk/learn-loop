@@ -2,14 +2,14 @@ import { Router } from "express";
 import {
   addComment,
   createReport,
-  getReports,
+  getUserReports,
   updateStatus,
 } from "../controllers/report.controller";
 import upload from "../middlewares/multer.middleware";
 
 const router = Router();
 
-router.get("/", getReports);
+router.get("/user", getUserReports);
 
 router.route("/").post(upload.single("image"), createReport);
 

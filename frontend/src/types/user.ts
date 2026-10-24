@@ -35,7 +35,13 @@ export interface UserSlice {
   logOut: () => void;
   setUser: (user: UserI) => void;
   becomeInstructor: () => void;
-  updateAvatar: (avatar: string) => void;
+  setAvatar: (avatar: string | null) => void;
+  setEmail: (email: string) => void;
+  setDetails: (details: {
+    name: string;
+    bio: string | null;
+    skills: string[] | null;
+  }) => void;
   setInstructor: (instructor: UserSlice["instructor"]) => void;
   setInstructors: (instructors: Instructor[]) => void;
 }

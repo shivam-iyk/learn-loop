@@ -85,6 +85,7 @@ function Navbar() {
         navigate("/login");
       }
       queryClient.clear();
+      queryClient.invalidateQueries();
     },
   });
 

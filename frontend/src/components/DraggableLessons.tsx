@@ -52,6 +52,16 @@ function DraggableLessons({
     { id: number; sequence: number }[]
   >({
     mutationFn: (lessons) => reorderLesson(lessons),
+    onSuccess: (data) => {
+      queryClient.setQueryData(["lessons", courseId], (oldData: LessonI[]) =>
+        oldData.map((item) => {
+          if (data?.some((lesson) => lesson.id === item.id)) {
+            return { ...item, sequence: item.sequence };
+          }
+          return item;
+        }),
+      );
+    },
     onError: (error, _payload) => {
       console.log(error);
       toast.danger(error.message || "Something went wrong");

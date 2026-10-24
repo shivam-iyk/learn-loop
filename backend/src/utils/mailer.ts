@@ -4,7 +4,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function sendMail(name: string, otp: number, email: string) {
   const { data, error } = await resend.emails.send({
-    from: "account@learnloop.dev-shivam.in",
+    from: "account@learn-loop.dev-shivam.in",
     to: [email],
     subject: "LearnLoop - Your Verification Code",
     template: {

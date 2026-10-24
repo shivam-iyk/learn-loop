@@ -12,19 +12,22 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { emailSchema, otpSchema } from "../schema/auth";
 import { AlertTriangle, Mail } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { UserI } from "../types/user";
 import type { ApiError } from "../services/api";
 import { resendVerificationCode, verifyCode } from "../services/auth";
 import useAppStore from "../store";
+import { useApiErrorHandler } from "../hooks/error";
 
 function VerifyCode() {
   const navigate = useNavigate();
   const timeoutRef = useRef<number | null>(null);
-  const [searchParams] = useSearchParams();
+  const handleError = useApiErrorHandler();
+  const queryClient = useQueryClient();
 
   const { setUser } = useAppStore();
 
+  const [searchParams] = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [timer, setTimer] = useState(60);
   const [creds, setCreds] = useState({
@@ -39,43 +42,15 @@ function VerifyCode() {
     onSuccess: (data) => {
       setUser(data);
       navigate("/home?upgrade=true");
+      queryClient.invalidateQueries({ queryKey: ["user"] });
     },
-    onError: (error) => {
-      let message = "Something went wrong";
-      let description: string | undefined = undefined;
-      const errorCode = error?.errors?.[0];
-
-      if (error.message === "Validation Error") {
-        return setError(error?.errors?.[0] || message);
-      } else if (error.message === "Network Error") {
-        description = "Please check your internet connection and try again";
-      } else {
-        switch (errorCode) {
-          case "USER_NOT_FOUND":
-            message = "Invalid email";
-            description = "Please provide a valid email and try again";
-            setCreds((prev) => ({ ...prev, flow: false }));
-            break;
-          case "INVALID_CODE":
-            message = "Invalid verification code";
-            description = "Please check the code and try again";
-            break;
-          case "CODE_EXPIRED":
-            message = "Verification code expired";
-            description = "Please request a new code and try again";
-            break;
-          case "ACTION_FAILED":
-            message = "Something went wrong";
-            description = "Please try again later";
-            break;
-          default:
-            break;
-        }
+    onError: (err) => {
+      const { message, description, errorCode } = handleError(err);
+      if (errorCode === "USER_NOT_FOUND") {
+        setCreds((prev) => ({ ...prev, flow: false }));
       }
-
       toast.danger(message, {
         description,
-        indicator: <AlertTriangle size={16} />,
       });
     },
   });
@@ -85,30 +60,10 @@ function VerifyCode() {
     onSuccess: () => {
       setTimer(60);
     },
-    onError: (error) => {
-      let message = "Something went wrong";
-      let description: string | undefined = undefined;
-      const errorCode = error?.errors?.[0];
-
-      if (error.message === "Validation Error") {
-        message = error?.errors?.[0] || message;
-      } else {
-        switch (errorCode) {
-          case "USER_NOT_FOUND":
-            message = "Invalid email";
-            description = "Please provide a valid email and try again";
-            break;
-          case "MAIL_SEND_FAILED":
-            message = "Something went wrong, while sending mail";
-            description = "Please try again later";
-            break;
-          default:
-            break;
-        }
-      }
+    onError: (err) => {
+      const { message, description } = handleError(err);
       toast.danger(message, {
         description,
-        indicator: <AlertTriangle size={16} />,
       });
     },
   });
@@ -205,7 +160,7 @@ function VerifyCode() {
             </InputGroup>
             <FieldError />
           </TextField>
-          <div className="flex flex-col">
+          <div className="space-y-0">
             <span className="label">
               OTP <span className="text-danger">*</span>
             </span>

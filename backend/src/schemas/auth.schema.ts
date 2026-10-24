@@ -24,7 +24,7 @@ const verifyMailSchema = z.object({
   email: registerSchema.shape.email,
   code: z.coerce
     .number()
-    .min(100000, "Verification code must be 6 digits")
+    .min(0, "Verification code must be 6 digits")
     .max(999999, "Verification code must be 6 digits"),
 });
 

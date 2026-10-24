@@ -62,8 +62,8 @@ export const createUserSlice: StateCreator<UserSlice> = (set, get) => ({
     const { user } = get();
     set({ user: { ...user, role: "instructor" } });
   },
-  updateAvatar: (avatar: string) => {
-    const { user } = get();
-    set({ user: { ...user, avatar } });
-  },
+  setEmail: (email) => set(({ user }) => ({ user: { ...user, email } })),
+  setAvatar: (avatar) => set(({ user }) => ({ user: { ...user, avatar } })),
+  setDetails: ({ name, bio, skills }) =>
+    set(({ user }) => ({ user: { ...user, name, skills, bio } })),
 });

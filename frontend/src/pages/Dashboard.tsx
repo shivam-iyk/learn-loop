@@ -35,13 +35,6 @@ function Dashboard() {
           <TopEarning />
         </div>
       </div>
-      {/*
-      <div className="grid lg:grid-cols-3 grid-cols-1 gap-4">
-        <div className="flex flex-col gap-4 h-fit col-span-2">
-        </div>
-        <div className="flex flex-col gap-4 h-fit">
-        </div>
-      </div> */}
     </div>
   );
 }

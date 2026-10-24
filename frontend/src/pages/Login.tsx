@@ -17,10 +17,13 @@ import { login, resendVerificationCode } from "../services/auth";
 import useAppStore from "../store";
 import type { ApiError } from "../services/api";
 import type { UserI } from "../types/user";
+import { useApiErrorHandler } from "../hooks/error";
 
 function Login() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const handleError = useApiErrorHandler();
+
   const { login: saveLoginInfo } = useAppStore();
 
   const [showPwd, setShowPwd] = useState(false);
@@ -32,7 +35,6 @@ function Login() {
   const loginMutation = useMutation<UserI, ApiError>({
     mutationFn: () => login(creds),
     onSuccess: (data) => {
-      console.log(data);
       saveLoginInfo(data);
       switch (data?.role) {
         case "student":
@@ -41,38 +43,18 @@ function Login() {
         case "instructor":
           navigate("/dashboard");
           break;
-        case "admin":
-          navigate("/");
-          break;
         default:
           navigate("/");
           break;
       }
       queryClient.invalidateQueries({ queryKey: ["user"] });
     },
-    onError: (error) => {
-      let message = error.message || "Something went wrong";
-      let description: string | undefined = undefined;
+    onError: (err) => {
+      const { message, description, errorCode } = handleError(err);
 
-      const errorCode = error?.errors?.[0];
-      if (error.message === "Validation Error") {
-        message = error.errors?.[0] || message;
-      } else {
-        switch (errorCode) {
-          case "ACCOUNT_NOT_FOUND":
-            message = error.message;
-            description = "Please try again with another email";
-            break;
-          case "EMAIL_NOT_VERIFIED":
-            resendCodeMutation.mutate();
-            navigate("/verify-code");
-            break;
-          case "INCORRECT_PASSWORD":
-            message = error.message;
-            break;
-          default:
-            break;
-        }
+      if (errorCode === "EMAIL_NOT_VERIFIED") {
+        resendCodeMutation.mutate();
+        navigate("/verify-code");
       }
 
       toast.danger(message, {
@@ -86,28 +68,11 @@ function Login() {
     onSuccess: () => {
       navigate("/verify-code");
     },
-    onError: (error) => {
-      let message = "Something went wrong";
-      let description: string | undefined = undefined;
-      const errorCode = error?.errors?.[0];
-
-      if (error.message === "Validation Error") {
-        message = error?.errors?.[0] || message;
-      } else {
-        switch (errorCode) {
-          case "USER_NOT_FOUND":
-            message = "Account not found";
-            description = "Please login again";
-            break;
-          case "MAIL_SEND_FAILED":
-            message = "Something went wrong, while sending mail";
-            description = "Please try again later";
-            break;
-          default:
-            break;
-        }
-      }
-      toast.danger(message, { description });
+    onError: (err) => {
+      const { message, description } = handleError(err);
+      toast.danger(message, {
+        description,
+      });
     },
   });
 

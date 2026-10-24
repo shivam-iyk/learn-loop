@@ -24,5 +24,8 @@ export const addCommentSchema = z.object({
 export const updateStatusSchema = z.object({
   status: z
     .string()
-    .refine((value) => ["pending", "resolved", "rejected"].includes(value)),
+    .refine(
+      (value) => ["pending", "resolved", "rejected"].includes(value),
+      "Invalid status",
+    ),
 });

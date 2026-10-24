@@ -5,9 +5,11 @@ import { updateCourse } from "../services/courses";
 import type { Course } from "../types/course";
 import useAppStore from "../store";
 import type { ApiError } from "../services/api";
+import { useApiErrorHandler } from "../hooks/error";
 
 function ArchiveCourseModal({ courseId }: { courseId: number }) {
   const queryClient = useQueryClient();
+  const handleError = useApiErrorHandler();
 
   const { courses, setCourses } = useAppStore();
 
@@ -31,43 +33,8 @@ function ArchiveCourseModal({ courseId }: { courseId: number }) {
         }),
       );
     },
-    onError: (error) => {
-      let message = error.message || "Something went wrong";
-      let description: string | undefined = undefined;
-
-      const errorCode = error?.errors?.[0];
-      if (error.message === "Validation Error") {
-        message = error.errors?.[0] || message;
-      } else {
-        switch (errorCode) {
-          case "UPLOAD_FAILED":
-            message = "Image cannot be uploaded";
-            description = "Please try again later";
-            break;
-          case "INVALID_COURSE_ID":
-            message = "Something went wrong";
-            description = "Please try again later";
-            queryClient.invalidateQueries({ queryKey: ["courses"] });
-            break;
-          case "UPLOAD_FAILED":
-            message = "Image upload failed";
-            description = "Please try again later";
-            break;
-          case "NOT_FOUND":
-            message = "Something went wrong";
-            description = "Please try again later";
-            queryClient.invalidateQueries({ queryKey: ["courses"] });
-            break;
-          case "UNAUTHORIZED":
-            message = "Something went wrong";
-            description = "Please try again later";
-            queryClient.invalidateQueries({ queryKey: ["user"] });
-            break;
-          case "ACTION_FAILED":
-            [message, description] = error.message?.split(",");
-            break;
-        }
-      }
+    onError: (err) => {
+      const { message, description } = handleError(err);
       toast.danger(message, {
         description,
       });

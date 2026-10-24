@@ -5,6 +5,8 @@ import {
   onboardUser,
   removeAvatar,
   updateAvatar,
+  updateDetails,
+  updateEmail,
   updatePassword,
 } from "../controllers/user.controller";
 import verifyJWT from "../middlewares/auth.middleware";
@@ -24,6 +26,10 @@ router.route("/update-avatar").put(upload.single("avatar"), updateAvatar);
 
 router.put("/remove-avatar", removeAvatar);
 
+router.put("/update-email", updateEmail);
+
 router.put("/update-password", updatePassword);
+
+router.put("/", updateDetails);
 
 export default router;

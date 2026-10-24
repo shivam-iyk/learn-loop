@@ -8,7 +8,14 @@ import {
   TextField,
   toast,
 } from "@heroui/react";
-import { AlertTriangle, Eye, EyeOff, Key, Loader2, Mail, User } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Key,
+  Loader2,
+  Mail,
+  User,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -21,9 +28,11 @@ import { useMutation } from "@tanstack/react-query";
 import type { ApiError } from "../services/api";
 import type { UserI } from "../types/user";
 import { register } from "../services/auth";
+import { useApiErrorHandler } from "../hooks/error";
 
 function Register() {
   const navigate = useNavigate();
+  const handleError = useApiErrorHandler();
 
   const [showPwd, setShowPwd] = useState(false);
   const [creds, setCreds] = useState({
@@ -38,30 +47,9 @@ function Register() {
     onSuccess: (data) => {
       navigate(`/verify-code?email=${data?.email}`);
     },
-    onError: (error) => {
-      let message = "Something went wrong";
-      let description: string | undefined = undefined;
-      const errorCode = error?.errors?.[0];
-
-      if (error.message === "Validation Error") {
-        message = error?.errors?.[0] || message;
-      } else {
-        switch (errorCode) {
-          case "EMAIL_ALREADY_REGISTERED":
-            message = "Email is already used";
-            description = "Please try another email";
-            break;
-          case "MAIL_SEND_FAILED":
-            message = "Something went wrong, while sending mail";
-            description = "Please try again later";
-            break;
-          default:
-            break;
-        }
-      }
-
+    onError: (err) => {
+      const { message, description } = handleError(err);
       toast.danger(message, {
-        indicator: <AlertTriangle size={16} />,
         description,
       });
     },

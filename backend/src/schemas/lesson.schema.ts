@@ -44,9 +44,10 @@ const updateLessonSchema = z
     sequence: z.number().int("Sequence must be an integer").optional(),
     quiz: quizSchema.optional().nullable(),
   })
-  .refine((data) => Object.values(data).some((v) => v !== undefined), {
-    message: "At least one field must be provided",
-  });
+  .refine(
+    (data) => Object.values(data).some((v) => v !== undefined),
+    "At least one field must be provided",
+  );
 
 const reorderLessonsSchema = z.object({
   lessons: z
@@ -60,9 +61,7 @@ const reorderLessonsSchema = z.object({
     .min(2, "At least two lessons are required to reorder")
     .refine(
       (data) => new Set(data.map((item) => item.id)).size === data.length,
-      {
-        message: "Duplicate ids are not allowed",
-      },
+      "Duplicate ids are not allowed",
     ),
 });
 

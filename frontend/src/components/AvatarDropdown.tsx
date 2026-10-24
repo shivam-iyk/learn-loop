@@ -48,8 +48,8 @@ export function AvatarDropdown() {
         <Dropdown>
           <Dropdown.Trigger className="rounded-full md:hidden max-sm:hidden">
             <Avatar className="rounded-full">
-              <Avatar.Image src={"/avatar-small.png"} />
-              <Avatar.Fallback delayMs={600}>L</Avatar.Fallback>
+              <Avatar.Image src={user.avatar ?? "/avatar-small.png"} />
+              <Avatar.Fallback delayMs={600}>{user.name?.[0]}</Avatar.Fallback>
             </Avatar>
           </Dropdown.Trigger>
           <Dropdown.Popover placement="bottom right">
@@ -80,24 +80,29 @@ export function AvatarDropdown() {
       <Dropdown.Trigger className="rounded-full">
         <Avatar className="rounded-full">
           <Avatar.Image src={user?.avatar ?? "/avatar-small.png"} />
-          <Avatar.Fallback delayMs={600}>{user?.name[0]}</Avatar.Fallback>
+          <Avatar.Fallback delayMs={600}>{user.name?.[0]}</Avatar.Fallback>
         </Avatar>
       </Dropdown.Trigger>
-      <Dropdown.Popover placement="bottom right">
+      <Dropdown.Popover placement="bottom right" className="max-w-60">
         <div className="px-3 pt-3 pb-1">
           <div className="flex items-center gap-2">
             <Avatar size="sm" className="bg-transparent">
-              <Avatar.Image
-                alt="Jane"
-                src={user?.avatar ?? "/avatar-big.png"}
-              />
+              <Avatar.Image src={user?.avatar ?? "/avatar-small.png"} />
               <Avatar.Fallback delayMs={600}>{user?.name[0]}</Avatar.Fallback>
             </Avatar>
-            <div className="space-y-0">
-              <p className="leading-5 text-base tracking-tight font-medium whitespace-nowrap font-outfit">
-                Jane Doe
+            <div className="space-y-0 min-w-0">
+              <h4
+                className="leading-5 text-base tracking-tight font-medium whitespace-nowrap font-outfit truncate"
+                title={user.name}
+              >
+                {user.name}
+              </h4>
+              <p
+                className="text-xs leading-none text-muted truncate pb-0.5"
+                title={user.email}
+              >
+                {user.email}
               </p>
-              <p className="text-xs leading-none text-muted">{user?.email}</p>
             </div>
           </div>
         </div>

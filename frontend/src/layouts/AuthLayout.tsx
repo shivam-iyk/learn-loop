@@ -1,4 +1,10 @@
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import Logo from "../components/Logo";
 import { useCurrentUser } from "../hooks/auth";
 import { useEffect } from "react";
@@ -91,11 +97,14 @@ function Footer() {
 function AuthLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
 
   const { setUser } = useAppStore();
   const { data, isPending, isError, error } = useCurrentUser();
 
   useEffect(() => {
+    const isProfile = searchParams.get("ref") === "profile";
+    if (isProfile) return;
     if (isPending || isError) return;
 
     setUser(data);

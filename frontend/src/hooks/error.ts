@@ -17,6 +17,10 @@ const ERROR_MAP: Record<string, ParsedError> = {
     message: "Email already registered",
     description: "Please use another email",
   },
+  EMAIL_CONFLICT: {
+    message: "Current email and new email cannot be same",
+    description: "Try some other email address",
+  },
   MAIL_SEND_FAILED: {
     message: "Failed to send mail",
     description: TRY_LATER,
@@ -163,7 +167,7 @@ const ERROR_MAP: Record<string, ParsedError> = {
     message: "Course not available",
     description: "",
     invalidate: [["courses"]],
-  }
+  },
 };
 
 export function parseApiError(error: ApiError | null | undefined): ParsedError {

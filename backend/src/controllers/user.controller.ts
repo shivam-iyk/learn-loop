@@ -7,6 +7,8 @@ import { deleteFromCloudinary, uploadToCloudinary } from "../utils/cloudinary";
 import bcrypt from "bcrypt";
 import {
   onboardUserSchema,
+  updateDetailsSchema,
+  updateEmailSchema,
   updatePasswordSchema,
 } from "../schemas/user.schema";
 import { generateToken } from "../utils/token";
@@ -68,11 +70,7 @@ const becomeInstructor = asyncHandler(async (req: Request, res: Response) => {
   );
 
   if (!user[0]) {
-    throw new ApiError(
-      500,
-      "Failed to become instructor",
-      ["ACTION_FAILED"],
-    );
+    throw new ApiError(500, "Failed to become instructor", ["ACTION_FAILED"]);
   }
 
   const data = {
@@ -122,14 +120,50 @@ const onboardUser = asyncHandler(async (req: Request, res: Response) => {
   );
 
   if (!user[0]) {
-    throw new ApiError(500, "Failed to onboard user", [
-      "ACTION_FAILED",
-    ]);
+    throw new ApiError(500, "Failed to onboard user", ["ACTION_FAILED"]);
   }
 
   return res
     .status(200)
     .json(new ApiResponse(200, user[0], "User onboarded successfully"));
+});
+
+const updateDetails = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.user?.id;
+  if (!id) throw new ApiError(401, "Unauthorized request", ["UNAUTHORIZED"]);
+
+  const parsed = updateDetailsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    const errors = parsed.error.issues.map((err) => err.message);
+    throw new ApiError(400, "Validation Error", errors);
+  }
+
+  const { name, bio, skills } = parsed.data;
+
+  const { rows: user } = await query(
+    `SELECT id
+    FROM users
+    WHERE id = $1`,
+    [id],
+  );
+
+  if (!user) {
+    throw new ApiError(404, "User not found", ["USER_NOT_FOUND"]);
+  }
+
+  const { rows: updatedUser } = await query(
+    `UPDATE users
+    SET name = COALESCE($1::text, name),
+        bio = CASE WHEN $2::boolean THEN $3::text ELSE bio END,
+        skills = CASE WHEN $4::boolean THEN $5::text[] ELSE skills END
+    WHERE id = $6
+    RETURNING name, bio, skills`,
+    [name ?? null, bio !== undefined, bio, skills !== undefined, skills, id],
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, updatedUser[0], "Details updated successfully"));
 });
 
 const updateAvatar = asyncHandler(async (req: Request, res: Response) => {
@@ -150,11 +184,7 @@ const updateAvatar = asyncHandler(async (req: Request, res: Response) => {
 
   const avatarUrl = await uploadToCloudinary(avatar.path, "users");
   if (!avatarUrl) {
-    throw new ApiError(
-      500,
-      "Failed to upload avatar",
-      ["UPLOAD_FAILED"],
-    );
+    throw new ApiError(500, "Failed to upload avatar", ["UPLOAD_FAILED"]);
   }
 
   const { rows: user } = await query("SELECT avatar FROM users WHERE id = $1", [
@@ -200,11 +230,7 @@ const removeAvatar = asyncHandler(async (req: Request, res: Response) => {
   const publicId = user[0]?.avatar?.split("lms")[1]?.split(".")[0];
   const result = await deleteFromCloudinary(publicId);
   if (!result) {
-    throw new ApiError(
-      500,
-      "Failed to delete avatar",
-      ["UPLOAD_FAILED"],
-    );
+    throw new ApiError(500, "Failed to delete avatar", ["ACTION_FAILED"]);
   }
 
   await query("UPDATE users SET avatar = $1 WHERE id = $2", [null, id]);
@@ -212,6 +238,56 @@ const removeAvatar = asyncHandler(async (req: Request, res: Response) => {
   return res
     .status(200)
     .json(new ApiResponse(200, {}, "Avatar removed successfully"));
+});
+
+const updateEmail = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.user?.id;
+  if (!id) throw new ApiError(401, "Unauthorized request", ["UNAUTHORIZED"]);
+
+  const parsed = updateEmailSchema.safeParse(req.body);
+  if (!parsed.success) {
+    const errors = parsed.error.issues.map((err) => err.message);
+    throw new ApiError(400, "Validation Error", errors);
+  }
+
+  const { email, code } = parsed.data;
+
+  const { rows: user } = await query(
+    `SELECT id, email, verify_code, verify_code_expiry 
+    FROM users 
+    WHERE id = $1`,
+    [id],
+  );
+
+  if (!user) {
+    throw new ApiError(404, "User not found", ["USER_NOT_FOUND"]);
+  }
+
+  if (email === user[0]?.email) {
+    throw new ApiError(409, "Current email and updated email cannot be same", [
+      "EMAIL_CONFLICT",
+    ]);
+  }
+
+  if (user[0]?.verify_code.toString() !== code.toString()) {
+    throw new ApiError(400, "Invalid verification code", ["INVALID_CODE"]);
+  }
+
+  if (user[0]?.verify_code_expiry < new Date()) {
+    throw new ApiError(400, "Verification code expired", ["CODE_EXPIRED"]);
+  }
+
+  const { rows: updatedUser } = await query(
+    `UPDATE users
+    SET email = $1, verify_code = null, verify_code_expiry = null
+    WHERE id = $2
+    RETURNING email`,
+    [email, id],
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, updatedUser[0], "Email updated successfully"));
 });
 
 const updatePassword = asyncHandler(async (req: Request, res: Response) => {
@@ -259,11 +335,17 @@ const updatePassword = asyncHandler(async (req: Request, res: Response) => {
     .json(new ApiResponse(200, {}, "Password updated successfully"));
 });
 
+const deleteAccount = asyncHandler(async(req: Request, res: Response) => {
+  
+})
+
 export {
   getUser,
   becomeInstructor,
   onboardUser,
+  updateDetails,
   updateAvatar,
   removeAvatar,
+  updateEmail,
   updatePassword,
 };

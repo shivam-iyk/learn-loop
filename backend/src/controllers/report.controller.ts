@@ -11,7 +11,7 @@ import {
 import { uploadToCloudinary } from "../utils/cloudinary";
 import { reportIdSchema } from "../schemas/param.schema";
 
-const getReports = asyncHandler(async (req: Request, res: Response) => {
+const getUserReports = asyncHandler(async (req: Request, res: Response) => {
   const id = req.user?.id;
   if (!id) throw new ApiError(401, "Unauthorized request", ["UNAUTHORIZED"]);
 
@@ -127,4 +127,4 @@ const updateStatus = asyncHandler(async (req: Request, res: Response) => {
     .json(new ApiResponse(200, {}, "Status updated successfully"));
 });
 
-export { getReports, createReport, addComment, updateStatus };
+export { getUserReports, createReport, addComment, updateStatus };

@@ -22,16 +22,18 @@ export const quizSchema = z.object({
           .default(null),
         type: z
           .string()
-          .refine((value) =>
-            [
-              "single_choice",
-              "multiple_choice",
-              "true_false",
-              "match",
-              "fill",
-              "order",
-              "numerical",
-            ].includes(value),
+          .refine(
+            (value) =>
+              [
+                "single_choice",
+                "multiple_choice",
+                "true_false",
+                "match",
+                "fill",
+                "order",
+                "numerical",
+              ].includes(value),
+            "Invalid type",
           ),
         options: z
           .array(

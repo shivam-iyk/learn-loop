@@ -5,9 +5,11 @@ import { discardDraft } from "../services/courses";
 import type { Course } from "../types/course";
 import type { ApiError } from "../services/api";
 import useAppStore from "../store";
+import { useApiErrorHandler } from "../hooks/error";
 
 function DiscardDraftModal({ courseId }: { courseId: number }) {
   const queryClient = useQueryClient();
+  const handleError = useApiErrorHandler();
 
   const { courses, setCourses } = useAppStore();
 
@@ -20,31 +22,8 @@ function DiscardDraftModal({ courseId }: { courseId: number }) {
       setCourses(courses.filter((item) => item.id !== courseId));
       toast.success(`${data?.name || "Course"} deleted successfully`);
     },
-    onError: (error) => {
-      let message = error?.message || "Something went wrong";
-      let description: string | undefined = undefined;
-
-      const errorCode = error?.errors?.[0];
-      switch (errorCode) {
-        case "INVALID_COURSE_ID":
-          message = "Something went wrong";
-          description = "Please try again later";
-          queryClient.invalidateQueries({ queryKey: ["courses"] });
-          break;
-        case "NOT_FOUND":
-          queryClient.setQueryData(["courses"], (oldData: Course[]) =>
-            oldData.filter((item) => item.id !== courseId),
-          );
-          return;
-        case "UNAUTHORIZED":
-          message = "Something went wrong";
-          description = "Please try again later";
-          queryClient.invalidateQueries({ queryKey: ["user"] });
-          break;
-        case "ACTION_FAILED":
-          [message, description] = error.message?.split(",");
-          break;
-      }
+    onError: (err) => {
+      const { message, description } = handleError(err);
       toast.danger(message, {
         description,
       });

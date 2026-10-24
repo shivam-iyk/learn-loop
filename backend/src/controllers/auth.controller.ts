@@ -166,8 +166,11 @@ const verifyMail = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const { rows: updatedUser } = await query(
-    "UPDATE users SET is_verified = true, verify_code = 0, verify_code_expiry = $1 WHERE email = $2 RETURNING id",
-    [null, email],
+    `UPDATE users 
+    SET is_verified = true, verify_code = null, verify_code_expiry = null 
+    WHERE email = $1 
+    RETURNING id`,
+    [email],
   );
 
   if (!updatedUser) {

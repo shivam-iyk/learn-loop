@@ -5,9 +5,10 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Sliders } from "lucide-react";
 import RateCourse from "../components/RateCourse";
 import { lazy, Suspense } from "react";
 import ReportModal from "../components/ReportModal";
-import CourseContent from "../components/CourseContent";
+import CourseContentSkeleton from "../skeletons/CourseContent";
 
 const Reviews = lazy(() => import("../components/Reviews"));
+const CourseContent = lazy(() => import("../components/CourseContent"));
 
 function Lesson() {
   const params = useParams<{ lessonId?: string }>();
@@ -82,7 +83,9 @@ function Lesson() {
           </div>
         )}
         <div className="flex flex-col gap-4">
-          <CourseContent />
+          <Suspense fallback={<CourseContentSkeleton />}>
+            <CourseContent />
+          </Suspense>
           <RateCourse />
           <Suspense
             fallback={
