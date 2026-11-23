@@ -175,7 +175,7 @@ const getLessons = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const { rows: lessons } = await query(
-    "SELECT * FROM lessons WHERE course = $1",
+    "SELECT * FROM lessons WHERE course = $1 ORDER BY sequence ASC",
     [courseId],
   );
 

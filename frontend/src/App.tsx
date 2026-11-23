@@ -28,6 +28,7 @@ import Banned from "./pages/Banned";
 import CreateCourseLayout from "./layouts/CreateCourseLayout";
 import AddLessons from "./pages/AddLessons";
 import PublishCourse from "./pages/PublishCourse";
+import Quiz from "./pages/Quiz";
 
 function App() {
   useTheme();
@@ -76,6 +77,10 @@ function App() {
             <Route
               element={<Lesson />}
               path="/course/:courseId/lesson/:lessonId"
+            />
+            <Route
+              element={<Quiz />}
+              path="/course/:courseId/lesson/:lessonId/quiz"
             />
             <Route element={<Courses />} path="/courses" />
             <Route element={<Dashboard />} path="/dashboard" />

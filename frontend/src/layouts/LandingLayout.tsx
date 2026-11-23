@@ -50,7 +50,13 @@ const Navbar = () => {
       <div className="flex justify-between items-center max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
           <Link
-            to={user?.id && user?.role === "instructor" ? "/instructor" : "/"}
+            to={
+              user?.id
+                ? user?.role === "instructor"
+                  ? "/dashboard"
+                  : "/"
+                : "/"
+            }
             className="flex items-center gap-2 ring-visible p-1 rounded-lg"
           >
             <Logo />

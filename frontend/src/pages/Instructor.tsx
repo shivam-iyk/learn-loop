@@ -46,7 +46,7 @@ function Instructor() {
         <>
           <div className="flex items-center gap-4">
             <Avatar className="rounded-full size-40">
-              <Avatar.Image src={instructor.avatar || "/avatar-big.png"} />
+              <Avatar.Image src={instructor.avatar ?? "/avatar-big.png"} />
               <Avatar.Fallback>{instructor.name[0]}</Avatar.Fallback>
             </Avatar>
             <div className="flex flex-col gap-2">

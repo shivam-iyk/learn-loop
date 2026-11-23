@@ -426,7 +426,7 @@ const getOwnedCourses = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const { rows: courses } = await query(
-    "SELECT * FROM courses WHERE owner = $1",
+    "SELECT * FROM courses WHERE owner = $1 AND status = 'published'",
     [id],
   );
 

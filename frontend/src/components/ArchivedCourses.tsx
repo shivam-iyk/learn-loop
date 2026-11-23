@@ -1,9 +1,8 @@
-import { Button, EmptyState, Table, toast, Tooltip } from "@heroui/react";
+import { Button, Table, toast, Tooltip } from "@heroui/react";
 import {
   ArchiveRestore,
   Layers,
   Loader2,
-  Package2,
   ShieldAlert,
   Star,
   Users,
@@ -114,10 +113,14 @@ function ArchivedCourses({
                   description={error?.message || "Please try again later"}
                 />
               ) : (
-                <EmptyState className="flex h-full w-full flex-col items-center justify-center gap-4 text-center">
-                  <Package2 />
-                  <span className="text-sm text-muted">No courses found</span>
-                </EmptyState>
+                <CustomEmptyState
+                  title="No courses found"
+                  description=""
+                  titleClassName="font-default text-base text-muted"
+                  containerClassName="min-h-30 gap-2"
+                  iconClassName="text-muted"
+                  iconContainerClassName="bg-transparent"
+                />
               )
             }
           >

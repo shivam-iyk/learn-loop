@@ -39,7 +39,7 @@ function UserPreview({
           <Modal.Dialog>
             <Modal.CloseTrigger />
             <Avatar className="rounded-full size-24 mx-auto">
-              <Avatar.Image src={avatar || "/avatar-small.png"} />
+              <Avatar.Image src={avatar ?? "/avatar-small.png"} />
               <Avatar.Fallback>{name[0]}</Avatar.Fallback>
             </Avatar>
             <Modal.Body className="flex flex-col gap-2 items-center justify-center">

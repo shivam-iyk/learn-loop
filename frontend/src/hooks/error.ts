@@ -168,6 +168,14 @@ const ERROR_MAP: Record<string, ParsedError> = {
     description: "",
     invalidate: [["courses"]],
   },
+  INSUFFICIENT_WALLET_BALANCE: {
+    message: "Insufficient wallet balance",
+    description: "The entered amount exceeds your available wallet balance",
+  },
+  ACCOUNT_NOT_LINKED: {
+    message: "Bank Account not linked",
+    description: "Please add bank account to request payout",
+  },
 };
 
 export function parseApiError(error: ApiError | null | undefined): ParsedError {

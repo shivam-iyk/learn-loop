@@ -78,8 +78,11 @@ function ManageCourses({
               ) : (
                 <CustomEmptyState
                   title="No courses found"
-                  description="Please try again later"
-                  containerClassName="bg-background"
+                  description=""
+                  titleClassName="font-default text-base text-muted"
+                  containerClassName="min-h-30 gap-2"
+                  iconClassName="text-muted"
+                  iconContainerClassName="bg-transparent"
                 />
               )
             }

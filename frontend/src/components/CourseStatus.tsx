@@ -41,6 +41,14 @@ function CourseStatus({
         className={cn("py-2 pr-2 flex flex-col justify-end h-full", className)}
       >
         <div className="flex flex-col gap-2 bg-background p-4 rounded-lg w-80">
+          <h5 className="text-xl tracking-tight font-semibold font-outfit">
+            Manage Course
+          </h5>
+          <ul className="flex flex-col gap-2 text-sm text-muted">
+            <li className="flex items-center gap-2">
+              <CheckCircle className="text-accent" size={16} /> Course Published
+            </li>
+          </ul>
           <Button
             className="w-full"
             onClick={() => navigate(`/create-course/${course.id}`)}

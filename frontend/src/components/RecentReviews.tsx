@@ -15,7 +15,7 @@ function Review({ review }: { review: ReviewI }) {
   return (
     <div className="flex gap-4 border border-default bg-background/50 rounded-lg p-3 w-full">
       <Avatar className="rounded-full size-10">
-        <Avatar.Image src={review.user_avatar} />
+        <Avatar.Image src={review.user_avatar ?? "/avatar-small.png"} />
         <Avatar.Fallback>{review.user_name?.[0]}</Avatar.Fallback>
       </Avatar>
       <div className="flex-1">

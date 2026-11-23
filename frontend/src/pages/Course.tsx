@@ -56,7 +56,7 @@ function Course() {
           </div>
           <RateCourse courseId={courseId} />
           <Suspense fallback={<ReviewsSkeleton />}>
-            <Reviews className="max-md:w-full" courseId={courseId} />
+            <Reviews className="max-md:w-full" courseId={courseId || "0"} />
           </Suspense>
         </div>
         <div className="flex flex-col gap-4 md:col-span-2">

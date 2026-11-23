@@ -35,5 +35,6 @@ export interface Lesson {
 export interface LessonSlice {
   lessons: Lesson[];
   lesson: Lesson;
+  setLesson: (lesson: Lesson) => void;
   setLessons: (lessons: Lesson[]) => void;
 }

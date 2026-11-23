@@ -6,6 +6,7 @@ import { getOwnedCourses } from "../services/courses";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import CourseSkeleton from "../skeletons/Course";
+import { Chip } from "@heroui/react";
 
 function DashboardCourses() {
   const { data, isLoading } = useQuery({
@@ -57,9 +58,19 @@ function DashboardCourses() {
                   className="size-24 object-cover rounded-sm"
                 />
                 <div className="flex flex-col gap-1 flex-1 min-w-0">
-                  <p className="font-medium font-outfit truncate tracking-tight">
-                    {item.name}
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <Link
+                      to={`/course/${item.id}`}
+                      className="font-medium font-outfit truncate tracking-tight hover:underline underline-offset-3"
+                    >
+                      {item.name}
+                    </Link>
+                    <Chip
+                      className={`text-xs rounded-full font-cal-sans uppercase ${item.status === "published" ? "bg-success-soft text-success-soft-foreground" : item.status === "archived" ? "bg-warning-soft text-warning-soft-foreground" : "bg-danger-soft text-danger-soft-foreground"}`}
+                    >
+                      {item.status}
+                    </Chip>
+                  </div>
                   <span className="text-muted text-sm truncate">
                     {item.tagline}
                   </span>

@@ -1,8 +1,8 @@
 import EarningStats from "../components/EarningStats";
 import Transactions from "../components/Transactions";
 import BankAccount from "../components/BankAccount";
-import Payouts from "../components/Payouts";
 import RequestPayout from "../components/RequestPayout";
+import Payouts from "../components/Payouts";
 
 function Earnings() {
   return (
@@ -16,8 +16,8 @@ function Earnings() {
         </div>
       </div>
       <EarningStats />
-      <div className="grid md:grid-cols-3 gap-6">
-        <div className="flex flex-col gap-6 col-span-2">
+      <div className="grid md:grid-cols-3 grid-cols-1 gap-6">
+        <div className="flex flex-col gap-6 md:col-span-2">
           <Transactions />
           <Payouts />
         </div>

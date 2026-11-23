@@ -10,6 +10,8 @@ import {
   limitSchema,
   pageSchema,
 } from "../schemas/param.schema";
+import requestPayoutSchema from "../schemas/transaction.schema";
+import { decrypt } from "../utils/encryption";
 
 const getInstructorTransactions = asyncHandler(
   async (req: Request, res: Response) => {
@@ -28,7 +30,7 @@ const getInstructorTransactions = asyncHandler(
     const { page, limit } = parsed.data;
 
     const { rows: transactions } = await query(
-      `SELECT t.id, t.created_at, t.transaction_id, t.amount, t.status, u.avatar AS user_avatar, u.name AS user_name
+      `SELECT t.*, u.avatar AS user_avatar, u.name AS user_name, c.name AS course_name
       FROM transactions t
       JOIN users u ON u.id = t.user_id
       JOIN courses c ON c.id = t.course
@@ -43,6 +45,23 @@ const getInstructorTransactions = asyncHandler(
       .json(new ApiResponse(200, transactions, "Transactions found"));
   },
 );
+
+const getPayouts = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.user?.id;
+  const role = req.user?.role;
+  if (!id || role !== "instructor") {
+    throw new ApiError(401, "Unauthorized request", ["UNAUTHORIZED"]);
+  }
+
+  const { rows: payouts } = await query(
+    `SELECT *
+    FROM transactions
+    WHERE instructor = $1 AND type = 'payout'`,
+    [id],
+  );
+
+  return res.status(200).json(new ApiResponse(200, payouts, "Payouts found"));
+});
 
 const initiatePayment = asyncHandler(async (req: Request, res: Response) => {
   const id = req.user?.id;
@@ -201,4 +220,84 @@ const verifyPayment = asyncHandler(async (req: Request, res: Response) => {
   );
 });
 
-export { getInstructorTransactions, initiatePayment, verifyPayment };
+const requestPayout = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.user?.id;
+  const role = req.user?.role;
+  if (!id || role !== "instructor") {
+    throw new ApiError(401, "Unauthorized request", ["UNAUTHORIZED"]);
+  }
+
+  const parsed = requestPayoutSchema.safeParse(req.body);
+  if (!parsed.success) {
+    const errors = parsed.error.issues.map((err) => err.message);
+    throw new ApiError(400, "Validation Error", errors);
+  }
+  const { amount } = parsed.data;
+
+  const { rows: user } = await query(`SELECT wallet FROM users WHERE id = $1`, [
+    id,
+  ]);
+
+  const wallet = user[0]?.wallet || 0;
+  if (amount > wallet) {
+    throw new ApiError(400, "Amount cannot be more than wallet", [
+      "INSUFFICIENT_WALLET_BALANCE",
+    ]);
+  }
+
+  const { rows: account } = await query(
+    `SELECT account_number
+    FROM bank_accounts
+    WHERE user_id = $1`,
+    [id],
+  );
+
+  if (!account[0]?.account_number) {
+    throw new ApiError(400, "Bank account not linked", ["ACCOUNT_NOT_LINKED"]);
+  }
+
+  const updatedWalletBalance = wallet - amount;
+
+  await query("BEGIN");
+
+  await query(
+    `UPDATE users 
+    SET wallet = $1
+    WHERE id = $2`,
+    [updatedWalletBalance, id],
+  );
+
+  const { rows: payout } = await query(
+    `INSERT INTO transactions(type, status, amount, transaction_id, instructor, account) 
+    VALUES($1, $2, $3, $4, $5, $6) 
+    RETURNING *`,
+    [
+      "payout",
+      "success",
+      amount,
+      `PO_A${id}_${Date.now()}`,
+      id,
+      account[0]?.account_number,
+    ],
+  );
+
+  await query("COMMIT");
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { payout: payout[0], wallet: updatedWalletBalance },
+        "Payout requested successfully",
+      ),
+    );
+});
+
+export {
+  getInstructorTransactions,
+  getPayouts,
+  initiatePayment,
+  verifyPayment,
+  requestPayout,
+};

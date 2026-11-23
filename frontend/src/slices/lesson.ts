@@ -15,6 +15,7 @@ export const createLessonSlice: StateCreator<LessonSlice> = (set) => ({
     created_at: "",
   },
 
+  setLesson: (lesson) => set({lesson}),
   setLessons: (lessons) => {
     set({ lessons });
   },

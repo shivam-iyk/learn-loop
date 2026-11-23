@@ -94,7 +94,7 @@ function UpdateAvatar() {
             id="update-avatar"
             className={`rounded-full size-40 scroll-mt-20 ${updateAvatarMutation.isPending ? "opacity-50" : ""}`}
           >
-            <Avatar.Image src={user.avatar || "/avatar-big.png"} />
+            <Avatar.Image src={user.avatar ?? "/avatar-big.png"} />
             <Avatar.Fallback className="text-5xl">
               {user.name[0]}
             </Avatar.Fallback>

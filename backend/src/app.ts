@@ -16,6 +16,7 @@ import lessonRoutes from "./routes/lesson.route";
 import reportRoutes from "./routes/report.route";
 import messageRoutes from "./routes/message.route";
 import progressRoutes from "./routes/progress.route";
+import bankAccountRoutes from "./routes/account.route";
 import instructorRoutes from "./routes/instructor.route";
 import transactionRoutes from "./routes/transaction.route";
 
@@ -75,6 +76,7 @@ app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/lessons", lessonRoutes);
 app.use("/api/v1/messages", messageRoutes);
 app.use("/api/v1/progress", progressRoutes);
+app.use("/api/v1/account", bankAccountRoutes);
 app.use("/api/v1/instructors", instructorRoutes);
 app.use("/api/v1/transactions", transactionRoutes);
 

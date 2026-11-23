@@ -9,6 +9,8 @@ function CustomEmptyState({
   iconContainerClassName = "",
   textContainerClassName = "",
   containerClassName = "",
+  titleClassName = "",
+  descriptionClassName = "",
   iconClassName = "",
   actions,
 }: {
@@ -20,6 +22,8 @@ function CustomEmptyState({
   textContainerClassName?: string;
   containerClassName?: string;
   iconClassName?: string;
+  titleClassName?: string;
+  descriptionClassName?: string;
   actions?: React.ReactNode;
 }) {
   const Icon = icon;
@@ -40,10 +44,17 @@ function CustomEmptyState({
         <Icon size={iconSize} className={iconClassName} />
       </span>
       <div className={textContainerClassName}>
-        <h4 className="text-xl text-foreground font-outfit font-medium">
+        <h4
+          className={cn(
+            "text-xl text-foreground font-outfit font-medium",
+            titleClassName,
+          )}
+        >
           {title}
         </h4>
-        <span className="text-sm text-muted">{description}</span>
+        <span className={cn("text-sm text-muted", descriptionClassName)}>
+          {description}
+        </span>
       </div>
       {actions && <div>{actions}</div>}
     </EmptyState>

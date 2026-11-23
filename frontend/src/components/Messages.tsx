@@ -185,6 +185,7 @@ function Messages({ courseId }: { courseId: string | number }) {
               icon={History}
               title="No Messages yet"
               description="Start conversation now"
+              containerClassName="h-full"
             />
           )
         ) : (

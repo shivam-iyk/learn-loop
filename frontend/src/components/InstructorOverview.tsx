@@ -46,7 +46,7 @@ function InstructorOverview() {
       <div className="flex flex-col gap-4 mt-4 w-full">
         <div className="flex items-center gap-4">
           <Avatar className="rounded-full size-24">
-            <Avatar.Image src={instructor.avatar || "/avatar-small.png"} />
+            <Avatar.Image src={instructor.avatar ?? "/avatar-small.png"} />
             <Avatar.Fallback>{instructor.name}</Avatar.Fallback>
           </Avatar>
           <div className="flex flex-col justify-between gap-1">

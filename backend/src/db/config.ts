@@ -148,7 +148,7 @@ async function configureDB() {
             amount INT NOT NULL,
             transaction_id VARCHAR(255) NOT NULL,
             instructor INT NOT NULL REFERENCES users(id),
-            course INT NOT NULL REFERENCES courses(id),
+            course INT REFERENCES courses(id),
             created_at TIMESTAMPTZ DEFAULT NOW()
         );
     `);
@@ -185,6 +185,20 @@ async function configureDB() {
     `);
 
   console.log("Reports table created", reports);
+
+  const { rows: bankAccounts } = await query(`
+        CREATE TABLE IF NOT EXISTS bank_accounts (
+            id SERIAL NOT NULL PRIMARY KEY,
+            user_id INT NOT NULL REFERENCES users(id),
+            account_number INT NOT NULL,
+            ifsc_code VARCHAR(255) NOT NULL,
+            name VARCHAR(255) NOT NULL,
+            bank_name VARCHAR(255) NOT NULL,
+            created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+    `);
+
+  console.log("Bank Account table created", bankAccounts);
 }
 
 configureDB();

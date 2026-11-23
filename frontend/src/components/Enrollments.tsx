@@ -1,10 +1,10 @@
-import { Avatar, Modal } from "@heroui/react";
+import { Modal } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
-import { formatDistance } from "date-fns";
 import { getRecentEnrollments } from "../services/instructor";
-import { Link } from "react-router-dom";
+import EnrollmentCard from "./EnrollmentCard";
+import EnrollmentCardSkeleton from "../skeletons/EnrollmentCard";
 
-interface Enrollment {
+export interface Enrollment {
   id: number;
   course_name: string;
   course_id: number;
@@ -13,43 +13,8 @@ interface Enrollment {
   enrolled_at: string;
 }
 
-function EnrollmentCard({
-  user_avatar,
-  user_name,
-  course_id,
-  course_name,
-  enrolled_at,
-}: Enrollment) {
-  return (
-    <div className="flex items-center justify-between gap-4 p-2 border border-default rounded-lg">
-      <div className="flex gap-4">
-        <Avatar className="rounded-full size-10">
-          <Avatar.Image src={user_avatar} />
-          <Avatar.Fallback>{user_name[0]}</Avatar.Fallback>
-        </Avatar>
-        <div className="flex-1 min-w-0">
-          <h6 className="text-foreground leading-4 font-medium truncate tracking-tight">
-            {user_name}
-          </h6>
-          <Link
-            to={`/course/${course_id}`}
-            className="text-muted text-xs truncate hover:underline"
-          >
-            {course_name}
-          </Link>
-        </div>
-      </div>
-      <span className="text-xs text-muted truncate">
-        {formatDistance(new Date(enrolled_at), new Date(), {
-          addSuffix: true,
-        })?.replace("about ", "")}
-      </span>
-    </div>
-  );
-}
-
 function Enrollments() {
-  const { data } = useQuery<Enrollment[]>({
+  const { data, isLoading } = useQuery<Enrollment[]>({
     queryKey: ["recent-enrollments"],
     queryFn: getRecentEnrollments,
     staleTime: 15 * 1000 * 60, // 15 minutes
@@ -61,9 +26,13 @@ function Enrollments() {
         Enrollments
       </h4>
       <div className="flex flex-col gap-2 mt-4">
-        {data?.slice(0, 4).map((item, index) => (
-          <EnrollmentCard {...item} key={index} />
-        ))}
+        {isLoading
+          ? Array.from({ length: 4 }).map((_, index) => (
+              <EnrollmentCardSkeleton key={index} />
+            ))
+          : data
+              ?.slice(0, 4)
+              .map((item, index) => <EnrollmentCard {...item} key={index} />)}
         {data && data.length > 4 && (
           <Modal>
             <Modal.Trigger className="w-fit ring-visible rounded">

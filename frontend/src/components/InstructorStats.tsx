@@ -13,7 +13,7 @@ function InstructorStats() {
     {
       icon: Users,
       title: "Total Students",
-      value: data?.average_rating || 0,
+      value: data?.enrolled_students || 0,
     },
     {
       icon: DollarSign,
@@ -23,7 +23,7 @@ function InstructorStats() {
     {
       icon: Star,
       title: "Average Rating",
-      value: data?.average_rating || 0,
+      value: data?.avg_rating || 0,
     },
   ];
 
@@ -38,14 +38,15 @@ function InstructorStats() {
               {title}
             </h4>
             <p className="text-4xl font-merriweather">
-              {value.toLocaleString("en-IN", {
-                style: title.toLowerCase().includes("revenue")
-                  ? "currency"
-                  : "decimal",
+              {Number(value).toLocaleString("en-IN", {
+                style: title.includes("Revenue") ? "currency" : "decimal",
                 currency: "INR",
-                minimumFractionDigits: title.toLowerCase().includes("rating")
-                  ? 1
+                minimumFractionDigits: title.includes("Rating")
+                  ? Number(value) === 0
+                    ? 0
+                    : 1
                   : 0,
+                maximumFractionDigits: 1,
               })}
             </p>
           </div>

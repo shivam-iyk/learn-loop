@@ -14,7 +14,7 @@ function Review({ review }: { review: ReviewI }) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Avatar className="rounded-full size-7">
-            <Avatar.Image src={review.user_avatar} />
+            <Avatar.Image src={review.user_avatar ?? "/avatar-small.png"} />
             <Avatar.Fallback>{review.user_name[0]}</Avatar.Fallback>
           </Avatar>
           <div>
@@ -44,11 +44,11 @@ function Review({ review }: { review: ReviewI }) {
 }
 
 function Reviews({
-  className,
   courseId,
+  className,
 }: {
+  courseId: string;
   className?: string;
-  courseId?: string;
 }) {
   const { reviews, setReviews } = useAppStore();
 
@@ -78,6 +78,10 @@ function Reviews({
 
   if (isLoading) {
     return <ReviewsSkeleton />;
+  }
+
+  if (reviews.length === 0) {
+    return null;
   }
 
   return (

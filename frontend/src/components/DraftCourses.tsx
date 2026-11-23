@@ -1,5 +1,5 @@
-import { EmptyState, Table, toast } from "@heroui/react";
-import { Edit2, Layers, Loader2, Package2, ShieldAlert } from "lucide-react";
+import { Table, toast } from "@heroui/react";
+import { Edit2, Layers, Loader2, ShieldAlert } from "lucide-react";
 import DiscardDraftModal from "./DiscardDraftModal";
 import PublishCourseModal from "./PublishCourseModal";
 import { useMemo } from "react";
@@ -48,7 +48,6 @@ function DraftCourses({
                   iconContainerClassName="bg-transparent"
                   textContainerClassName="hidden"
                   iconClassName="animate-spin"
-                  containerClassName="bg-background"
                 />
               ) : isError ? (
                 <CustomEmptyState
@@ -57,10 +56,14 @@ function DraftCourses({
                   description={error?.message || "Please try again later"}
                 />
               ) : (
-                <EmptyState className="flex h-full w-full flex-col items-center justify-center gap-4 text-center">
-                  <Package2 />
-                  <span className="text-sm text-muted">No courses found</span>
-                </EmptyState>
+                <CustomEmptyState
+                  title="No courses found"
+                  description=""
+                  titleClassName="font-default text-base text-muted"
+                  containerClassName="min-h-30 gap-2"
+                  iconClassName="text-muted"
+                  iconContainerClassName="bg-transparent"
+                />
               )
             }
           >
