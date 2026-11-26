@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getCourse } from "../services/courses";
 import type { Course as CourseI } from "../types/course";
 import useAppStore from "../store";
+import NotFound from "./NotFound";
 
 const CourseContent = lazy(() => import("../components/CourseContent"));
 const Reviews = lazy(() => import("../components/Reviews"));
@@ -23,17 +24,21 @@ function Course() {
   const { courseId } = useParams<{ courseId: string }>();
   const { setCourse } = useAppStore();
 
-  const { data, isLoading } = useQuery<CourseI>({
+  const { data, isLoading, isError } = useQuery<CourseI>({
     queryKey: ["course", courseId],
     queryFn: () => getCourse(courseId),
-    staleTime: 15 * 60 * 1000, // 15 minutes
     enabled: !!courseId,
+    retry: 1,
   });
 
   useEffect(() => {
     if (!data) return;
     setCourse(data);
   }, [data]);
+
+  if (isError) {
+    return <NotFound />;
+  }
 
   return (
     <div className="flex flex-col pb-6 gap-6">
@@ -51,17 +56,25 @@ function Course() {
               <CourseContent className="max-sm:flex-1" courseId={courseId} />
             </Suspense>
             <Suspense fallback={<CourseDescriptionSkeleton />}>
-              <CourseDescription className="lg:hidden" />
+              {isLoading ? (
+                <CourseDescriptionSkeleton />
+              ) : (
+                <CourseDescription className="lg:hidden" />
+              )}
             </Suspense>
           </div>
           <RateCourse courseId={courseId} />
           <Suspense fallback={<ReviewsSkeleton />}>
-            <Reviews className="max-md:w-full" courseId={courseId || "0"} />
+            <Reviews className="max-md:w-full" courseId={courseId || ""} />
           </Suspense>
         </div>
         <div className="flex flex-col gap-4 md:col-span-2">
           <Suspense fallback={<CourseDescriptionSkeleton />}>
-            <CourseDescription className="max-lg:hidden" />
+            {isLoading ? (
+              <CourseDescriptionSkeleton />
+            ) : (
+              <CourseDescription className="max-lg:hidden" />
+            )}
           </Suspense>
           <Suspense fallback={<InstructorOverviewSkeleton />}>
             <InstructorOverview />

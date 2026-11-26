@@ -30,7 +30,6 @@ function TopEarning() {
   const { data, isLoading } = useQuery<CourseI[]>({
     queryKey: ["top-earning-courses"],
     queryFn: getTopEarningCourses,
-    staleTime: 15 * 1000 * 60, // 15 minutes
   });
 
   return (

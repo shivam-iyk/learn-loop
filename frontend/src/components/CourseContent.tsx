@@ -1,12 +1,20 @@
 import useAppStore from "../store";
 import { Link } from "react-router-dom";
-import { CheckCircle2, FileText, ListChecks, Play } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  ListChecks,
+  Play,
+} from "lucide-react";
 import { cn } from "@heroui/styles";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { Lesson } from "../types/lesson";
 import { getLessons } from "../services/lesson";
 import CourseContentSkeleton from "../skeletons/CourseContent";
+import CustomEmptyState from "./CustomEmptyState";
+import { useParsedQueryError } from "../hooks/error";
 
 function CourseContent({
   courseId,
@@ -17,17 +25,29 @@ function CourseContent({
 }) {
   const { course, lessons, setLessons, progress, user } = useAppStore();
 
-  const { data, isLoading } = useQuery<Lesson[]>({
+  const { data, isLoading, isError, error } = useQuery<Lesson[]>({
     queryKey: ["lessons", courseId],
     queryFn: () => getLessons(courseId),
-    staleTime: 15 * 60 * 1000, // 15 minutes
     enabled: !!courseId,
   });
+
+  const parsedError = useParsedQueryError(error);
 
   useEffect(() => {
     if (!data) return;
     setLessons(data);
   }, [data]);
+
+  if (isError) {
+    return (
+      <CustomEmptyState
+        icon={AlertTriangle}
+        title={parsedError?.message || "Something went wrong"}
+        description={parsedError?.description || ""}
+        containerClassName="bg-background/70 rounded-lg"
+      />
+    );
+  }
 
   if (isLoading) {
     return <CourseContentSkeleton />;
@@ -41,7 +61,7 @@ function CourseContent({
       <div className="flex flex-col gap-2 mt-4">
         {lessons.length === 0 ? (
           <div className="flex flex-col items-center gap-4">
-            <span>No Lessons found</span>
+            <span className="text-muted">No Lessons found</span>
             {user.id === course.owner && (
               <Link
                 to={`/create-course/${course.id}/lessons`}
@@ -75,9 +95,10 @@ function CourseContent({
                   <h5 className="text-base truncate">{lesson.name}</h5>
                 </div>
               </div>
-              {index + 1 <= progress.completed && course.owner !== user.id && (
-                <CheckCircle2 className="text-accent mr-2" size={20} />
-              )}
+              {progress.find((item) => item.lesson === lesson.id) &&
+                course.owner !== user.id && (
+                  <CheckCircle2 className="text-accent mr-2" size={20} />
+                )}
             </Link>
           ))
         )}

@@ -372,4 +372,30 @@ export const createQuizSlice: StateCreator<QuizSlice> = (set, get) => ({
       },
     }));
   },
+
+  toggleMarkForReview: (questionId) =>
+    set(({ quiz }) => ({
+      quiz: {
+        ...quiz,
+        questions: quiz.questions.map((item) => {
+          if (item.id === questionId) {
+            return { ...item, markedForReview: !item.markedForReview };
+          }
+          return item;
+        }),
+      },
+    })),
+
+  markCompleted: (questionId, completed = true) =>
+    set(({ quiz }) => ({
+      quiz: {
+        ...quiz,
+        questions: quiz.questions.map((item) => {
+          if (item.id === questionId) {
+            return { ...item, completed };
+          }
+          return item;
+        }),
+      },
+    })),
 });

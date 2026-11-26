@@ -9,8 +9,11 @@ import { getLessons } from "../services/lesson";
 import type { Lesson as LessonI } from "../types/lesson";
 import QuillText from "../components/QuillText";
 import LessonControls from "../components/LessonControls";
+import NotFound from "./NotFound";
+import { useParsedQueryError } from "../hooks/error";
 import CustomEmptyState from "../components/CustomEmptyState";
 import { ShieldAlert } from "lucide-react";
+import StartQuiz from "../components/StartQuiz";
 
 const Reviews = lazy(() => import("../components/Reviews"));
 const CourseContent = lazy(() => import("../components/CourseContent"));
@@ -23,26 +26,32 @@ function Lesson() {
 
   const { lesson, setLesson, setLessons } = useAppStore();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: [courseId, "lesson"],
     queryFn: () => getLessons(courseId),
     enabled: !!courseId,
   });
 
+  const parsedError = useParsedQueryError(error);
+
   useEffect(() => {
     if (isLoading) return;
     setLessons(data);
     setLesson(
-      data.find((item: LessonI) => item?.id === parseInt(lessonId || "0")),
+      data.find((item: LessonI) => item?.id === parseInt(lessonId || "")),
     );
   }, [data, isLoading, lessonId]);
+
+  if (isError && parsedError?.errorCode === "NOT_FOUND") {
+    return <NotFound />;
+  }
 
   if (!lesson) {
     return (
       <CustomEmptyState
         icon={ShieldAlert}
-        title="Lesson not found"
-        description="Something went wrong"
+        title={parsedError?.message || "Something went wrong"}
+        description={parsedError?.description || ""}
         actions={
           <Link to={`/course/${courseId}`} className="button button--primary">
             Go to Course
@@ -73,25 +82,31 @@ function Lesson() {
           {!lesson.video && (
             <LessonControls
               title="Lesson Controls"
-              courseId={courseId || "0"}
+              courseId={courseId || ""}
+              key={lessonId}
+              lessonId={lessonId || ""}
             />
           )}
           <Suspense fallback={<CourseContentSkeleton />}>
             <CourseContent />
           </Suspense>
           <RateCourse />
-          {lesson.type === "video" && (
-            <Suspense
-              fallback={
-                <Skeleton className="border border-default rounded-lg p-4 sm:h-80 h-60" />
-              }
-            >
-              <Reviews courseId={courseId || "0"} />
-            </Suspense>
-          )}
+          <Suspense
+            fallback={
+              <Skeleton className="border border-default rounded-lg p-4 sm:h-80 h-60" />
+            }
+          >
+            <Reviews courseId={courseId || ""} />
+          </Suspense>
         </div>
         <div className={`flex flex-col gap-4 md:col-span-2`}>
-          {lesson.video && <LessonControls courseId={courseId || "0"} />}
+          {lesson.video && (
+            <LessonControls
+              courseId={courseId || ""}
+              lessonId={lessonId || ""}
+              key={lessonId}
+            />
+          )}
           <div className="bg-background/50 rounded-lg p-4">
             <h4
               className={`sm:text-3xl text-2xl font-outfit tracking-tight font-semibold ${lesson.type !== "quiz" ? "text-accent" : ""}`}
@@ -99,28 +114,14 @@ function Lesson() {
               {lesson.name}
             </h4>
             {lesson.type === "quiz" ? (
-              <Link
-                to={`/course/${courseId}/lesson/${lessonId}/quiz`}
-                className="button button--primary mt-4"
-              >
-                Start Quiz
-              </Link>
+              <StartQuiz courseId={courseId || ""} lessonId={lessonId || ""} />
             ) : (
               <QuillText
                 text={lesson.notes || "No notes available for this lesson"}
-                className="text-muted font-quicksand mt-4"
+                className="mt-4"
               />
             )}
           </div>
-          {lesson.type !== "video" && (
-            <Suspense
-              fallback={
-                <Skeleton className="border border-default rounded-lg p-4 sm:h-80 h-60" />
-              }
-            >
-              <Reviews courseId={courseId || "0"} />
-            </Suspense>
-          )}
         </div>
       </div>
     </div>

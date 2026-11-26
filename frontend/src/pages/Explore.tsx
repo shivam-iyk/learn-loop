@@ -1,5 +1,5 @@
 import useAppStore from "../store";
-import SearchCourses from "../components/SearchBar";
+import SearchCourses from "../components/SearchCourses";
 import Sort from "../components/Sort";
 import ExploreCard from "../components/ExploreCard";
 import { Button, Pagination, Skeleton } from "@heroui/react";
@@ -53,7 +53,6 @@ function Explore() {
         categories:
           filters.categories?.length > 0 ? filters.categories.join(",") : null,
       }),
-    staleTime: 1000 * 60 * 5, // 5 minutes
     retry: 0,
   });
 

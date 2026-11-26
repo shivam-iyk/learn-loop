@@ -40,7 +40,6 @@ function Messages({ courseId }: { courseId: string | number }) {
     {
       queryKey: ["messages", courseId, pagination.page],
       queryFn: () => getMessages(courseId, pagination.page),
-      staleTime: 15 * 60 * 1000, // 15 minutes
       enabled: !!courseId,
     },
   );

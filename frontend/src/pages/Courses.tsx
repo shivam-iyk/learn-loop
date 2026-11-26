@@ -12,7 +12,6 @@ function Courses() {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["courses"],
     queryFn: getOwnedCourses,
-    staleTime: 15 * 1000 * 60, // 15 minutes
   });
 
   const { setCourses } = useAppStore();

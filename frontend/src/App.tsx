@@ -29,6 +29,7 @@ import CreateCourseLayout from "./layouts/CreateCourseLayout";
 import AddLessons from "./pages/AddLessons";
 import PublishCourse from "./pages/PublishCourse";
 import Quiz from "./pages/Quiz";
+import NotFound from "./pages/NotFound";
 
 function App() {
   useTheme();
@@ -36,7 +37,7 @@ function App() {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 1000 * 10,
+        staleTime: 1000 * 60 * 15,
       },
     },
   });
@@ -80,7 +81,7 @@ function App() {
             />
             <Route
               element={<Quiz />}
-              path="/course/:courseId/lesson/:lessonId/quiz"
+              path="/course/:courseId/lesson/:lessonId/quiz/:quizId"
             />
             <Route element={<Courses />} path="/courses" />
             <Route element={<Dashboard />} path="/dashboard" />
@@ -94,6 +95,7 @@ function App() {
             <Route element={<Instructor />} path="/instructor/:instructorId" />
             <Route element={<Settings />} path="/settings" />
           </Route>
+          <Route element={<NotFound />} path="*" />
         </Routes>
         <Toast.Provider placement="bottom end" />
       </QueryClientProvider>

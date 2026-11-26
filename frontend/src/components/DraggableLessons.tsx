@@ -37,7 +37,6 @@ function DraggableLessons({
     queryKey: ["lessons", courseId],
     queryFn: () => getLessons(courseId),
     enabled: !!courseId,
-    staleTime: 15 * 1000 * 60, // 15 minutes
     retry: 1,
     refetchOnWindowFocus: false,
   });

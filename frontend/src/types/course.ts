@@ -1,3 +1,5 @@
+import type { LessonProgress } from "./progress";
+
 export interface Course {
   id: number;
   name: string;
@@ -43,7 +45,12 @@ export interface CourseSlice {
   pagination: Pagination;
   setPagination: (pagination: Pagination) => void;
   enrolledCourses: { id: number }[];
-  progress: { completed: number; total: number };
+  setEnrolledCourses: (courses: { id: number }[]) => void;
+  progress: LessonProgress[];
+  setProgress: (progress: LessonProgress[]) => void;
+  progressSummary: { completed: number; total: number; course: number };
+  setProgressSummary: (progressSummary: CourseSlice["progressSummary"]) => void;
+  updateProgress: (progress: LessonProgress) => void;
   sort: SortTypes;
   setSort: (sort: SortTypes) => void;
   search: string;

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   getProgress,
+  getProgressSummary,
   markLessonComplete,
   markLessonIncomplete,
 } from "../controllers/progress.controller";
@@ -10,7 +11,9 @@ const router = Router();
 
 router.use(verifyJWT);
 
-router.get("/", getProgress);
+router.get("/summary/:courseId", getProgressSummary);
+
+router.get("/:courseId", getProgress);
 
 router.post("/mark-complete", markLessonComplete);
 

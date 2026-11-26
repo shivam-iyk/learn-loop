@@ -392,6 +392,10 @@ const getCourse = asyncHandler(async (req: Request, res: Response) => {
     throw new ApiError(401, "Unauthorized request", ["UNAUTHORIZED"]);
   }
 
+  if (role === "student" && course[0]?.status === "draft") {
+    throw new ApiError(400, "Course not found", ["NOT_FOUND"]);
+  }
+
   if (course[0]?.is_banned) {
     throw new ApiError(403, "Course not available", ["COURSE_BANNED"]);
   }
@@ -409,7 +413,7 @@ const getEnrolledCourses = asyncHandler(async (req: Request, res: Response) => {
     `SELECT c.* 
     FROM courses c 
     JOIN enrollments e ON e.course = c.id 
-    WHERE e.user_id = $1 AND status = 'published' AND NOT is_banned`,
+    WHERE e.user_id = $1 AND c.status != 'draft' AND NOT c.is_banned`,
     [id],
   );
 
@@ -426,7 +430,10 @@ const getOwnedCourses = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const { rows: courses } = await query(
-    "SELECT * FROM courses WHERE owner = $1 AND status = 'published'",
+    `SELECT * 
+    FROM courses 
+    WHERE owner = $1 
+    ORDER BY status DESC`,
     [id],
   );
 
@@ -551,6 +558,19 @@ const editCourse = asyncHandler(async (req: Request, res: Response) => {
 
   const { courseId } = parsedCourseId.data;
 
+  if (status === "published") {
+    const { rows: lessons } = await query(
+      "SELECT COUNT(*) FROM lessons WHERE course = $1",
+      [courseId],
+    );
+
+    if (lessons[0]?.count === 0) {
+      throw new ApiError(400, "Course with zero lessons cannot be published", [
+        "PUBLISHING_ZERO_LESSON_COURSE",
+      ]);
+    }
+  }
+
   let coverImageUrl: string | undefined = undefined;
   if (coverImage) {
     if (coverImage.size > 50_000_000) {
@@ -588,6 +608,8 @@ const editCourse = asyncHandler(async (req: Request, res: Response) => {
     await deleteFromCloudinary(publicId);
   }
 
+  const normalizedSkills = typeof skills === "string" ? [skills] : skills;
+
   const { rows: course } = await query(
     `UPDATE courses 
     SET name = COALESCE($1::text, name),
@@ -604,7 +626,7 @@ const editCourse = asyncHandler(async (req: Request, res: Response) => {
       description ?? null,
       category ?? null,
       price ?? null,
-      skills ?? null,
+      normalizedSkills ?? null,
       status ?? null,
       coverImageUrl ?? null,
       courseId,

@@ -36,9 +36,11 @@ function Review({ review }: { review: ReviewI }) {
           })}
         </span>
       </div>
-      <span className="text-sm text-foreground font-light">
-        {review.review}
-      </span>
+      {review.review && (
+        <span className="text-sm text-foreground font-light">
+          {review.review}
+        </span>
+      )}
     </div>
   );
 }
@@ -55,7 +57,6 @@ function Reviews({
   const { data, isLoading } = useQuery({
     queryKey: ["reviews", courseId],
     queryFn: () => getCourseReviews(courseId || 0),
-    staleTime: 15 * 60 * 1000, // 15 minutes
     enabled: !!courseId,
   });
 
@@ -98,31 +99,33 @@ function Reviews({
         {filteredReviews.slice(0, 2).map((item, index) => (
           <Review key={index} review={item} />
         ))}
-        <div className={`pl-3 ${filteredReviews.length > 2 ? "" : "hidden"}`}>
-          <Modal>
-            <Button className="w-full" variant="ghost">
-              Show all reviews
-            </Button>
-            <Modal.Backdrop>
-              <Modal.Container size="lg">
-                <Modal.Dialog>
-                  <Modal.CloseTrigger />
-                  <Modal.Body>
-                    <h5 className="text-xl text-foreground font-outfit font-semibold mb-4">
-                      Ratings & Reviews
-                    </h5>
-                    <div className="flex flex-col gap-2 h-full max-h-[75vh] overflow-y-auto">
-                      {filteredReviews.map((item, index) => (
-                        <Review review={item} key={index} />
-                      ))}
-                    </div>
-                  </Modal.Body>
-                  <Modal.Footer />
-                </Modal.Dialog>
-              </Modal.Container>
-            </Modal.Backdrop>
-          </Modal>
-        </div>
+        {filteredReviews.length > 2 && (
+          <div className="pl-3">
+            <Modal>
+              <Button className="w-full" variant="ghost">
+                Show all reviews
+              </Button>
+              <Modal.Backdrop>
+                <Modal.Container size="lg">
+                  <Modal.Dialog>
+                    <Modal.CloseTrigger />
+                    <Modal.Body>
+                      <h5 className="text-xl text-foreground font-outfit font-semibold mb-4">
+                        Ratings & Reviews
+                      </h5>
+                      <div className="flex flex-col gap-2 h-full max-h-[75vh] overflow-y-auto">
+                        {filteredReviews.map((item, index) => (
+                          <Review review={item} key={index} />
+                        ))}
+                      </div>
+                    </Modal.Body>
+                    <Modal.Footer />
+                  </Modal.Dialog>
+                </Modal.Container>
+              </Modal.Backdrop>
+            </Modal>
+          </div>
+        )}
       </div>
     </div>
   );

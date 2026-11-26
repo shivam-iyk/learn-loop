@@ -54,7 +54,23 @@ export const createCourseSlice: StateCreator<CourseSlice> = (set) => ({
     set({ course });
   },
   enrolledCourses: [],
-  progress: { completed: 0, total: 0 },
+  setEnrolledCourses: (courses) => set({ enrolledCourses: courses }),
+  progress: [],
+  progressSummary: { completed: 0, total: 0, course: 0 },
+  updateProgress: (progressItem) =>
+    set(({ progress }) => {
+      const exists = progress.some((item) => item.id === progressItem.id);
+
+      return {
+        progress: exists
+          ? progress.map((item) =>
+              item.id === progressItem.id ? progressItem : item,
+            )
+          : [...progress, progressItem],
+      };
+    }),
+  setProgress: (progress) => set({ progress }),
+  setProgressSummary: (progressSummary) => set({ progressSummary }),
   courses: [],
   setCourses: (courses) => {
     set({ courses });

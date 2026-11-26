@@ -3,11 +3,7 @@ import { query } from "../db";
 import ApiError from "../utils/ApiError";
 import ApiResponse from "../utils/ApiResponse";
 import asyncHandler from "../utils/AsyncHandler";
-import {
-  courseIdSchema,
-  lessonIdSchema,
-  progressIdSchema,
-} from "../schemas/param.schema";
+import { courseIdSchema, lessonIdSchema } from "../schemas/param.schema";
 
 const getProgress = asyncHandler(async (req: Request, res: Response) => {
   const id = req.user?.id;
@@ -25,9 +21,43 @@ const getProgress = asyncHandler(async (req: Request, res: Response) => {
     [id, courseId],
   );
 
+  if (!progress) {
+    throw new ApiError(404, "Progress not found", ["NOT_FOUND"]);
+  }
+
   return res
     .status(200)
     .json(new ApiResponse(200, progress, "Progress found successfully"));
+});
+
+const getProgressSummary = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.user?.id;
+  if (!id) throw new ApiError(400, "Unauthorized request", ["UNAUTHORIZED"]);
+
+  const parsed = courseIdSchema.safeParse(req.params);
+  if (!parsed.success) {
+    const errors = parsed.error.issues.map((err) => err.message);
+    throw new ApiError(400, "Validation Error", errors);
+  }
+  const { courseId } = parsed.data;
+
+  const { rows: progress } = await query(
+    `SELECT COUNT(l.id) AS total, COUNT(p.id) FILTER (WHERE p.completed) AS completed
+    FROM lessons l
+    LEFT JOIN lesson_progress p
+      ON p.lesson = l.id
+    AND p.user_id = $1
+    WHERE l.course = $2`,
+    [id, courseId],
+  );
+
+  if (!progress[0]) {
+    throw new ApiError(404, "Progress summary not found", ["NOT_FOUND"]);
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, progress[0], "Progress found successfully"));
 });
 
 const markLessonComplete = asyncHandler(async (req: Request, res: Response) => {
@@ -36,53 +66,40 @@ const markLessonComplete = asyncHandler(async (req: Request, res: Response) => {
 
   const parsed = lessonIdSchema
     .extend(courseIdSchema.shape)
-    .safeParse(req.params);
+    .safeParse(req.body);
   if (!parsed.success) {
     const errors = parsed.error.issues.map((err) => err.message);
     throw new ApiError(400, "Validation Error", errors);
   }
   const { lessonId, courseId } = parsed.data;
 
-  const { rows: progressExists } = await query(
-    "SELECT * FROM lesson_progress WHERE user_id = $1 AND course = $2 AND lesson = $3",
+  const { rows: progress } = await query(
+    `INSERT INTO lesson_progress (
+      user_id,
+      course,
+      lesson,
+      completed,
+      completed_at
+    )
+    VALUES ($1, $2, $3, true, NOW())
+    ON CONFLICT (user_id, lesson)
+    DO UPDATE SET
+      completed = true,
+      completed_at = NOW()
+    WHERE lesson_progress.completed = false
+    RETURNING *`,
     [id, courseId, lessonId],
   );
 
-  if (!progressExists[0]?.completed) {
-    throw new ApiError(200, "Lesson already marked as complete", [
-      "ALREADY_SATISFIED",
+  if (!progress[0]) {
+    throw new ApiError(500, "Lesson already marked as complete", [
+      "ACTION_FAILED",
     ]);
-  } else if (progressExists[0]?.id) {
-    const { rows: progress } = await query(
-      "UPDATE lesson_progress SET completed = true, completed_at = $1 WHERE id = $2 RETURNING *",
-      [new Date(), progressExists[0]?.id],
-    );
-    if (!progress[0]) {
-      throw new ApiError(500, "Failed to mark lesson as complete", [
-        "ACTION_FAILED",
-      ]);
-    }
-
-    return res
-      .status(200)
-      .json(new ApiResponse(200, progress[0], "Lesson marked as complete"));
-  }
-
-  const { rows: lessonProgress } = await query(
-    "INSERT INTO lesson_progress(lesson, user_id, completed, course) VALUES ($1, $2, $3, $4) RETURNING *",
-    [lessonId, id, true, courseId],
-  );
-
-  if (!lessonProgress[0]) {
-    throw new ApiError(
-      500,
-      "Failed to mark lesson as complete, Please try again later!",
-    );
   }
 
   return res
     .status(200)
-    .json(new ApiResponse(200, lessonProgress[0], "Lesson marked as complete"));
+    .json(new ApiResponse(200, progress[0], "Lesson marked as complete"));
 });
 
 const markLessonIncomplete = asyncHandler(
@@ -94,30 +111,35 @@ const markLessonIncomplete = asyncHandler(
       .extend(lessonIdSchema.shape)
       .safeParse(req.body);
 
-    const parsedProgressId = progressIdSchema.safeParse(req.params);
-    if (!parsedProgressId.success) {
-      const errors = parsedProgressId.error.issues.map((err) => err.message);
-      throw new ApiError(400, "Validation error", errors);
-    }
     if (!parsed.success) {
       const errors = parsed.error.issues.map((err) => err.message);
       throw new ApiError(400, "Validation error", errors);
     }
 
-    const { progressId } = parsedProgressId.data;
     const { lessonId, courseId } = parsed.data;
 
-    const { rows: lessonProgress } = await query(
-      `UPDATE lesson_progress 
-      SET completed = false, completed_at = NULL
-      WHERE ($1::int IS NULL OR id = $1) OR 
-      ($2::int IS NULL OR  lesson = $2) AND 
-      ($3::int IS NULL OR course =$3) AND 
-      user_id = $4`,
-      [progressId, lessonId, courseId, id],
+    const { rows: progress } = await query(
+      `INSERT INTO lesson_progress (
+        user_id,
+        course,
+        lesson,
+        completed,
+        completed_at
+      )
+      VALUES ($1, $2, $3, false, NULL)
+      ON CONFLICT (user_id, lesson)
+      DO UPDATE SET
+        completed = false,
+        completed_at = NULL
+      WHERE lesson_progress.completed = true
+      RETURNING *`,
+      [id, courseId, lessonId],
     );
-    if (!lessonProgress[0]) {
-      throw new ApiError(404, "Lesson progress not found", ["NOT_FOUND"]);
+
+    if (!progress[0]) {
+      throw new ApiError(500, "Lesson already marked as incomplete", [
+        "ALREADY_SATISFIED",
+      ]);
     }
 
     return res
@@ -125,11 +147,16 @@ const markLessonIncomplete = asyncHandler(
       .json(
         new ApiResponse(
           200,
-          lessonProgress[0],
+          progress[0],
           "Lesson progress fetched successfully",
         ),
       );
   },
 );
 
-export { getProgress, markLessonComplete, markLessonIncomplete };
+export {
+  getProgress,
+  getProgressSummary,
+  markLessonComplete,
+  markLessonIncomplete,
+};

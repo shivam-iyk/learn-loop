@@ -6,7 +6,6 @@ function InstructorStats() {
   const { data } = useQuery({
     queryKey: ["instructor-overview"],
     queryFn: getOverview,
-    staleTime: 10 * 1000 * 60, // 10 minutes
   });
 
   const stats = [

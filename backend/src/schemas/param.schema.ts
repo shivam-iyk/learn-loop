@@ -18,10 +18,6 @@ export const instructorIdSchema = z.object({
   instructorId: idSchema,
 });
 
-export const progressIdSchema = z.object({
-  progressId: idSchema,
-});
-
 export const messageIdSchema = z.object({
   messageId: idSchema,
 });

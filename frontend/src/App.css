@@ -241,15 +241,15 @@ input[type="file"]::file-selector-button {
 
 .quill-text {
   h1 {
-    @apply text-2xl font-bold mb-3;
+    @apply text-2xl font-bold font-outfit mb-3;
   }
   h2 {
-    @apply text-xl font-semibold mb-2;
+    @apply text-xl font-semibold font-outfit mb-2;
   }
   h3 {
-    @apply text-lg font-semibold mb-1;
+    @apply text-lg font-semibold font-outfit mb-1;
   }
   p {
-    @apply my-1;
+    @apply my-1 text-base text-justify;
   }
 }

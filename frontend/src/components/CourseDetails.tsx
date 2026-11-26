@@ -1,9 +1,10 @@
 import useAppStore from "../store";
-import { Chip, Skeleton } from "@heroui/react";
+import { Chip } from "@heroui/react";
 import { Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import RatingStars from "./RatingStars";
 import type { ReactNode } from "react";
+import CourseDetailsSkeleton from "../skeletons/CourseDetails";
 
 function CourseDetails({
   children,
@@ -15,24 +16,15 @@ function CourseDetails({
   const { course } = useAppStore();
 
   if (isLoading) {
-    return (
-      <div className="h-80 w-full flex flex-col justify-end gap-4 py-6">
-        <div className="absolute top-0 left-0 h-80 w-full bg-background/80" />
-        <div className="space-y-2">
-          <Skeleton className="w-20 h-5" />
-          <Skeleton className="w-40 h-8" />
-          <Skeleton className="w-32 h-4" />
-        </div>
-        <Skeleton className="w-80 h-5" />
-      </div>
-    );
+    return <CourseDetailsSkeleton />;
   }
 
   return (
     <div className="h-80 w-full">
       <img
         src={course.cover}
-        className="absolute top-0 left-0 w-full h-80 object-cover"
+        className="absolute top-0 left-0 w-full h-80 object-cover select-none"
+        draggable={false}
       />
       <div
         className={`${course.cover ? "bg-linear-to-b from-black/20 to-black/80" : "bg-background"} absolute top-0 left-0 w-full h-80`}
@@ -67,7 +59,7 @@ function CourseDetails({
               <RatingStars
                 stars={course.rating_sum / course.rating_count}
                 subText={"rated"}
-                subTextClassName="text-background-secondary/60 dark:text-foreground"
+                subTextClassName="text-background-secondary/60! dark:text-foreground"
               />
               <span>·</span>
               <div className="flex items-center gap-1">

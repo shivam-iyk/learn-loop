@@ -87,8 +87,13 @@ function ArchiveCourseModal({ courseId }: { courseId: number }) {
                 className="w-full bg-warning"
                 slot="close"
                 onClick={handleArchive}
+                isDisabled={archiveCourseMutation.isPending}
               >
-                Archive
+                {archiveCourseMutation.isPending ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  "Archive"
+                )}
               </Button>
               <Button className="w-full" slot="close" variant="ghost">
                 Cancel

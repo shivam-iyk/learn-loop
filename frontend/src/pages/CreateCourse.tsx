@@ -27,7 +27,6 @@ function CreateCourse() {
     queryKey: ["course", courseId],
     queryFn: () => getCourse(courseId),
     enabled: !!courseId && course.id.toString() !== courseId?.toString(),
-    staleTime: 15 * 60 * 1000, // 15 minutes
     retry: 1,
   });
 

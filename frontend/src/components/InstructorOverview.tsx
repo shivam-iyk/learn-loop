@@ -14,7 +14,6 @@ function InstructorOverview() {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["instructor", course.owner],
     queryFn: () => getInstructor(course.owner),
-    staleTime: 15 * 60 * 1000, // 15 minutes
     enabled: !!course.owner,
   });
 
@@ -23,7 +22,7 @@ function InstructorOverview() {
     setInstructor(data);
   }, [data]);
 
-  if (isLoading) {
+  if (isLoading || !course.owner) {
     return <InstructorOverviewSkeleton />;
   }
 

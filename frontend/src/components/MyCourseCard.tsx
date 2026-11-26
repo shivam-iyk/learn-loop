@@ -25,10 +25,13 @@ function MyCourseCard({ course }: { course: Course }) {
       <div className={`w-1/2 bg-accent h-1`} />
       <div className="flex items-center justify-between gap-1 pr-3">
         <div className="flex flex-col p-3 w-full">
-          <h5 className="sm:text-xl text-lg tracking-tight font-outfit font-semibold">
-            {course.name}
-          </h5>
-          <p className="text-muted sm:text-base text-sm truncate w-full">
+          <div className="flex items-center justify-between gap-2">
+            <h5 className="sm:text-xl text-lg tracking-tight font-outfit font-semibold truncate min-w-0">
+              {course.name}
+            </h5>
+            {course.status === "archived" && <Chip className="rounded-full bg-warning-soft text-warning-soft-foreground">Archived</Chip>}
+          </div>
+          <p className="text-muted sm:text-base text-sm truncate w-full min-w-0">
             {course.tagline}
           </p>
           <p className="sm:text-sm text-xs text-muted">

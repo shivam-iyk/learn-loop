@@ -10,6 +10,8 @@ export interface Question {
   question: string;
   answer?: string;
   options: Option[];
+  markedForReview?: boolean;
+  completed?: boolean;
 }
 
 export interface Option {
@@ -51,4 +53,6 @@ export interface QuizSlice {
   ) => void;
   handleReorder: (questionId: number, from: number, to: number) => void;
   handleMatchReorder: QuizSlice["handleReorder"];
+  toggleMarkForReview: (questionId: number) => void;
+  markCompleted: (questionId: number, completed?: boolean) => void;
 }

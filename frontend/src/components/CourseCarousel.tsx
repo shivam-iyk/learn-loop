@@ -62,14 +62,13 @@ function Slide({
 }
 
 function CourseCarousel() {
-  const { recentCourses, suggestedCourses, setSuggestedCourses } =
+  const { recentCourses, suggestedCourses, setSuggestedCourses } = 
     useAppStore();
   const [emblaRef, emblaApi] = useEmblaCarousel();
 
   const { data, isLoading } = useQuery({
     queryKey: ["courses"],
     queryFn: () => getCarouselCards(),
-    staleTime: 15 * 60 * 1000, // 15 minutes
   });
 
   useEffect(() => {

@@ -20,8 +20,8 @@ export function AvatarDropdown() {
       const isProtectedPage = [...studentPages, ...instructorPages].some(
         (item) => location.pathname.includes(item),
       );
+      console.log(queryClient.getQueryData(["courses"]))
       queryClient.clear();
-      queryClient.invalidateQueries();
       if (isProtectedPage) {
         navigate("/login");
       }

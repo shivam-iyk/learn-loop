@@ -6,6 +6,7 @@ import {
   TextField,
   TextArea,
   Form,
+  type ButtonVariants,
 } from "@heroui/react";
 import { ShieldAlert } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -14,10 +15,14 @@ import { problemSchema } from "../schema/report";
 function ReportModal({
   heading,
   issues,
+  buttonVariant = "danger-soft",
+  buttonTextClassName = "",
   placeholder = "Describe your issue",
 }: {
   heading: string;
   issues: string[];
+  buttonVariant?: ButtonVariants["variant"];
+  buttonTextClassName?: string;
   placeholder?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -33,8 +38,9 @@ function ReportModal({
 
   return (
     <Modal isOpen={open} onOpenChange={(value) => setOpen(value)}>
-      <Button variant="danger-soft">
-        <ShieldAlert /> Report
+      <Button variant={buttonVariant}>
+        <ShieldAlert />
+        <span className={buttonTextClassName}>Report</span>
       </Button>
       <Modal.Backdrop>
         <Modal.Container>

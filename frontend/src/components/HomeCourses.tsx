@@ -27,7 +27,6 @@ function HomeCourses({ variant, title, path }: Props) {
         current !== "All" ? current : undefined,
         current !== "All" ? current : undefined,
       ),
-    staleTime: 15 * 60 * 1000, // 15 minutes
   });
 
   const { categories, skills } = useMemo(() => {

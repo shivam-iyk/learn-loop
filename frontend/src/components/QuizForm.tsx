@@ -12,7 +12,7 @@ import RichTextField from "./RichTextField";
 import { Fragment, lazy, Suspense, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getQuiz } from "../services/quiz";
-import QuizSkeleton from "./QuizSkeleton";
+import QuizFormSkeleton from "../skeletons/QuizForm";
 import Question from "./Question";
 import useAppStore from "../store";
 
@@ -33,7 +33,7 @@ function QuizForm({ lesson, invalid }: { lesson?: number; invalid: boolean }) {
   }, [data]);
 
   if (isLoading) {
-    return <QuizSkeleton />;
+    return <QuizFormSkeleton />;
   }
 
   return (

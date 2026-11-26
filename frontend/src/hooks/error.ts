@@ -176,6 +176,10 @@ const ERROR_MAP: Record<string, ParsedError> = {
     message: "Bank Account not linked",
     description: "Please add bank account to request payout",
   },
+  PUBLISHING_ZERO_LESSON_COURSE: {
+    message: "Course with 0 lessons cannot be published",
+    description: "Please add more lessons to continue",
+  },
 };
 
 export function parseApiError(error: ApiError | null | undefined): ParsedError {

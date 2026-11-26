@@ -61,7 +61,6 @@ function Instructors() {
   const { data, isLoading } = useQuery({
     queryKey: ["instructors"],
     queryFn: getPopularInstructors,
-    staleTime: 15 * 60 * 1000, // 15 minutes
   });
 
   useEffect(() => {

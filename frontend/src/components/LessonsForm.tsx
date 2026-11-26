@@ -19,16 +19,18 @@ import { questionSchema } from "../schema/quiz";
 import type { LessonFormI } from "../types/lesson";
 import { Link } from "react-router-dom";
 import useAppStore from "../store";
-import QuizSkeleton from "./QuizSkeleton";
+import QuizFormSkeleton from "../skeletons/QuizForm";
 
 const UploadGuidelines = lazy(() => import("./UploadGuidelines"));
 const QuizForm = lazy(() => import("./QuizForm"));
 
 function LessonsForm({
   lesson,
-  setLesson,
   saving,
   editing,
+  setLesson,
+  handleAdd,
+  handleEdit,
   formClassName = "",
   toolbarClassName = "",
 }: {
@@ -42,7 +44,7 @@ function LessonsForm({
   formClassName?: string;
   toolbarClassName?: string;
 }) {
-  const { lessons, quiz } = useAppStore();
+  const { lessons, quiz, setQuiz } = useAppStore();
 
   const [invalid, setInvalid] = useState(false);
 
@@ -67,13 +69,18 @@ function LessonsForm({
       default:
         return;
     }
-    console.log(quiz);
-    // if (editing) {
-    //   if (lesson?.quiz) setQuiz(lesson.quiz);
-    //   handleEdit(lesson);
-    // } else {
-    //   handleAdd(lesson);
-    // }
+
+    let processedLesson = lesson;
+    if (lesson.type === "quiz" && quiz) {
+      processedLesson = { ...lesson, quiz };
+    }
+
+    if (editing) {
+      if (lesson?.quiz) setQuiz(lesson.quiz);
+      handleEdit(processedLesson);
+    } else {
+      handleAdd(processedLesson);
+    }
     setInvalid(false);
   };
 
@@ -211,7 +218,7 @@ function LessonsForm({
         />
       )}
       {lesson.type === "quiz" && (
-        <Suspense fallback={<QuizSkeleton />}>
+        <Suspense fallback={<QuizFormSkeleton />}>
           <QuizForm lesson={lesson.id} invalid={invalid} />
         </Suspense>
       )}

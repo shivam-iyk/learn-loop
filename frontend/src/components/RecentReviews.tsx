@@ -45,7 +45,6 @@ function RecentReviews() {
   const { isLoading, data } = useQuery({
     queryKey: ["instructor-reviews"],
     queryFn: getInstructorReviews,
-    staleTime: 15 * 1000 * 60, // 15 minutes
   });
 
   const { reviews, setReviews } = useAppStore();

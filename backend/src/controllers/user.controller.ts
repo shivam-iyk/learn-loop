@@ -348,4 +348,5 @@ export {
   removeAvatar,
   updateEmail,
   updatePassword,
+  deleteAccount
 };

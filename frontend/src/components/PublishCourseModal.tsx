@@ -79,7 +79,6 @@ function PublishCourseModal({
         <Button
           className="bg-success-soft text-success-soft-foreground"
           size="sm"
-          onClick={handlePublish}
           isIconOnly
         >
           {publishCourseMutation.isPending ? (
@@ -113,8 +112,14 @@ function PublishCourseModal({
               <Button
                 className="w-full bg-success text-success-foreground"
                 slot="close"
+                onClick={handlePublish}
+                isDisabled={publishCourseMutation.isPending}
               >
-                Publish
+                {publishCourseMutation.isPending ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  "Publish"
+                )}
               </Button>
               <Button className="w-full" slot="close" variant="ghost">
                 Cancel

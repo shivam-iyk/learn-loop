@@ -10,7 +10,6 @@ function Payouts() {
   const { data, isLoading, isError, error } = useQuery<Transaction[]>({
     queryKey: ["payouts"],
     queryFn: getPayouts,
-    staleTime: 15 * 60 * 1000, // 15 minutes
   });
 
   const parsedError = useParsedQueryError(error);

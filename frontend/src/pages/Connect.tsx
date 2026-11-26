@@ -21,7 +21,6 @@ function Connect() {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["chats"],
     queryFn: getChats,
-    staleTime: 15 * 60 * 1000, // 15 minutes
   });
 
   const parsedError = useParsedQueryError(error);

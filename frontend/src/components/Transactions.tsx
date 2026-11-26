@@ -15,7 +15,6 @@ function Transactions() {
   const { data, isLoading, isError, error } = useQuery<Transaction[]>({
     queryKey: ["transactions"],
     queryFn: getInstructorTransacations,
-    staleTime: 10 * 1000 * 60, // 10 minutes
     retry: 3,
   });
 

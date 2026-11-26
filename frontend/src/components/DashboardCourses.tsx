@@ -10,15 +10,15 @@ import { Chip } from "@heroui/react";
 
 function DashboardCourses() {
   const { data, isLoading } = useQuery({
-    queryKey: ["courses"],
+    queryKey: ["dashboard-courses"],
     queryFn: getOwnedCourses,
-    staleTime: 15 * 1000 * 60, // 15 minutes
   });
 
   const { courses, setCourses } = useAppStore();
 
   const publishedCourses = useMemo(() => {
-    return courses.filter((item) => item.status === "published").slice(0.4);
+    console.log(courses);
+    return courses?.filter((item) => item.status === "published").slice(0.4);
   }, [courses]);
 
   useEffect(() => {

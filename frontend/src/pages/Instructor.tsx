@@ -17,7 +17,6 @@ function Instructor() {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["instructor", instructorId],
     queryFn: () => getInstructor(instructorId || 0),
-    staleTime: 15 * 60 * 1000,
   });
 
   const parsedError = useParsedQueryError(error);

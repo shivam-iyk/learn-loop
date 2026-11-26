@@ -18,7 +18,6 @@ function BankAccount() {
   const { data, isLoading, isError, error } = useQuery<BankAccountI>({
     queryKey: ["bank-account"],
     queryFn: getAccount,
-    staleTime: 30 * 60 * 1000,
     refetchOnMount: false,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,

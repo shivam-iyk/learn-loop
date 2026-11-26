@@ -15,7 +15,7 @@ function RateCourse({ courseId }: { courseId?: string }) {
   };
 
   const isEnrolled = useMemo(() => {
-    const id = parseInt(courseId || "0");
+    const id = parseInt(courseId || "");
     if (!courseId) return false;
     return enrolledCourses.some((item) => item.id === id);
   }, []);

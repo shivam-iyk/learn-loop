@@ -1,6 +1,6 @@
 import { Skeleton } from "@heroui/react";
 
-function QuizSkeleton() {
+function QuizForm() {
   return (
     <div className="flex flex-col gap-4">
       <Skeleton className="w-28 h-5 rounded-lg" />
@@ -20,4 +20,4 @@ function QuizSkeleton() {
   );
 }
 
-export default QuizSkeleton;
+export default QuizForm;

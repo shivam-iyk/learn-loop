@@ -25,11 +25,10 @@ function Settings() {
       const isProtectedPage = [...studentPages, ...instructorPages].some(
         (item) => location.pathname.includes(item),
       );
+      queryClient.clear();
       if (isProtectedPage) {
         navigate("/login");
       }
-      queryClient.invalidateQueries();
-      queryClient.clear();
     },
   });
 
