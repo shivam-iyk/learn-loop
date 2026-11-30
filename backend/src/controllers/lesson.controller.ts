@@ -8,7 +8,7 @@ import {
   reorderLessonsSchema,
   updateLessonSchema,
 } from "../schemas/lesson.schema";
-import { getVideoDuration, getYouTubeVideoId } from "../utils/youtube";
+import { getVideoDuration } from "../utils/youtube";
 import getPlaceholderData from "../utils/placeholder";
 import { courseIdSchema, lessonIdSchema } from "../schemas/param.schema";
 
@@ -87,8 +87,8 @@ const createLesson = asyncHandler(async (req: Request, res: Response) => {
 
     const { rows: savedQuestions } = await query(
       `INSERT INTO questions (question, answer, type, quiz) 
-    VALUES ${questionPlaceholders}
-    RETURNING *`,
+      VALUES ${questionPlaceholders}
+      RETURNING *`,
       questionValues,
     );
 
@@ -105,7 +105,7 @@ const createLesson = asyncHandler(async (req: Request, res: Response) => {
       getPlaceholderData(options);
 
     const { rows: savedOptions } = await query(
-      `INSERT INTO options (option, correct, correct_order, match_option_id, question)
+      `INSERT INTO options (option, correct, correct_order, match_option, question)
       VALUES ${optionPlaceholders}
       RETURNING *`,
       optionValues,

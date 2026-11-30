@@ -30,6 +30,7 @@ import AddLessons from "./pages/AddLessons";
 import PublishCourse from "./pages/PublishCourse";
 import Quiz from "./pages/Quiz";
 import NotFound from "./pages/NotFound";
+import Attempt from "./pages/Attempt";
 
 function App() {
   useTheme();
@@ -38,6 +39,7 @@ function App() {
     defaultOptions: {
       queries: {
         staleTime: 1000 * 60 * 15,
+        retry: 3,
       },
     },
   });
@@ -82,6 +84,10 @@ function App() {
             <Route
               element={<Quiz />}
               path="/course/:courseId/lesson/:lessonId/quiz/:quizId"
+            />
+            <Route
+              element={<Attempt />}
+              path="/course/:courseId/lesson/:lessonId/quiz/:quizId/attempt"
             />
             <Route element={<Courses />} path="/courses" />
             <Route element={<Dashboard />} path="/dashboard" />

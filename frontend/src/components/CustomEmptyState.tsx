@@ -1,10 +1,11 @@
 import { cn, EmptyState } from "@heroui/react";
-import { Package2, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Package2, type LucideIcon } from "lucide-react";
 
 function CustomEmptyState({
-  icon = Package2,
+  icon = null,
   title,
   description,
+  variant = "empty",
   iconSize = 24,
   iconContainerClassName = "",
   textContainerClassName = "",
@@ -14,9 +15,10 @@ function CustomEmptyState({
   iconClassName = "",
   actions,
 }: {
-  icon?: LucideIcon;
+  icon?: LucideIcon | null;
   title: string;
   description: string;
+  variant?: "empty" | "error" | "default";
   iconSize?: number;
   iconContainerClassName?: string;
   textContainerClassName?: string;
@@ -26,7 +28,12 @@ function CustomEmptyState({
   descriptionClassName?: string;
   actions?: React.ReactNode;
 }) {
-  const Icon = icon;
+  const Icon =
+    variant === "error"
+      ? AlertTriangle
+      : variant === "empty"
+        ? Package2
+        : icon || Package2;
 
   return (
     <EmptyState

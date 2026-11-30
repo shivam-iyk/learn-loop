@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { getQuiz } from "../services/quiz";
 import { useParsedQueryError } from "../hooks/error";
 import CustomEmptyState from "../components/CustomEmptyState";
@@ -14,18 +14,19 @@ import NotFound from "./NotFound";
 import QuizSkeleton from "../skeletons/Quiz";
 import { useEffect, useState } from "react";
 import useAppStore from "../store";
-import { AlertDialog, Button } from "@heroui/react";
+import { Button } from "@heroui/react";
 import type { QuizI } from "../types/quiz";
-import Options, { type AnswerValue } from "../components/Options";
+import Options, { type AnswerI } from "../components/Options";
 import QuillText from "../components/QuillText";
-
-type Answers = Record<string, AnswerValue>;
+import SubmitQuiz from "../components/SubmitQuiz";
 
 function Quiz() {
-  const { lessonId } = useParams();
+  const navigate = useNavigate();
+
+  const { lessonId, courseId } = useParams();
   const { quiz, setQuiz, toggleMarkForReview } = useAppStore();
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error } = useQuery<QuizI>({
     queryKey: ["quiz", lessonId],
     queryFn: () => getQuiz(lessonId || "0"),
     enabled: !!lessonId || !quiz,
@@ -35,7 +36,7 @@ function Quiz() {
   const [currentQuestion, setCurrentQuestion] = useState<
     (QuizI["questions"][0] & { index?: number }) | null
   >(null);
-  const [answers, setAnswers] = useState<Answers>();
+  const [answers, setAnswers] = useState<AnswerI[]>([]);
 
   const getCurrentIdx = () =>
     quiz.questions.findIndex((item) => item.id === currentQuestion?.id);
@@ -59,15 +60,6 @@ function Quiz() {
       handleNext();
     }
   };
-
-  const isAttempted = (value?: AnswerValue) => {
-    if (value === undefined) return false;
-    if (typeof value === "string") return value.trim() !== "";
-    if (Array.isArray(value)) return value.length > 0;
-    return Object.keys(value).length > 0; // match
-  };
-
-  const handleSubmit = () => {};
 
   useEffect(() => {
     if (!data) return;
@@ -120,15 +112,29 @@ function Quiz() {
           </h6>
           <Options
             type={currentQuestion?.type}
-            questionId={currentQuestion?.id || ""}
+            questionId={currentQuestion?.id ?? 0}
             options={currentQuestion?.options}
-            key={currentQuestion?.id || ""}
-            value={answers?.[currentQuestion?.id || 0]}
+            key={currentQuestion?.id}
+            value={
+              currentQuestion
+                ? answers.find((item) => item.questionId === currentQuestion.id)
+                    ?.answer
+                : undefined
+            }
             onChange={(value) =>
-              setAnswers((prev) => ({
-                ...prev,
-                [currentQuestion?.id || 0]: value,
-              }))
+              setAnswers((prev) => {
+                if (!currentQuestion) return prev;
+                const entry = {
+                  type: currentQuestion.type,
+                  questionId: currentQuestion.id,
+                  answer: value,
+                };
+                return prev.some((a) => a.questionId === currentQuestion?.id)
+                  ? prev.map((a) =>
+                      a.questionId === currentQuestion?.id ? entry : a,
+                    )
+                  : [...prev, entry];
+              })
             }
           />
         </div>
@@ -142,33 +148,18 @@ function Quiz() {
             <span className="max-sm:hidden">Previous</span>
           </Button>
           {quiz.questions.at(-1)?.id === currentQuestion?.id ? (
-            <AlertDialog>
-              <Button>
-                Submit <ChevronRight />
-              </Button>
-              <AlertDialog.Backdrop>
-                <AlertDialog.Container>
-                  <AlertDialog.Dialog>
-                    <AlertDialog.Header>
-                      <AlertDialog.Heading className="font-outfit text-xl">
-                        Ready to Submit?
-                      </AlertDialog.Heading>
-                    </AlertDialog.Header>
-                    <AlertDialog.Body>
-                      Once you submit, you won't be able to change your answers.
-                      Take a moment to check that you've attempted every
-                      question and reviewed any you marked.
-                    </AlertDialog.Body>
-                    <AlertDialog.Footer>
-                      <Button variant="outline" slot="close">
-                        Cancel
-                      </Button>
-                      <Button onClick={handleSubmit}>Confirm</Button>
-                    </AlertDialog.Footer>
-                  </AlertDialog.Dialog>
-                </AlertDialog.Container>
-              </AlertDialog.Backdrop>
-            </AlertDialog>
+            <SubmitQuiz
+              answers={answers}
+              quiz={data?.id || ""}
+              onSubmit={() => {
+                console.log(
+                  `/course/${courseId}/lesson/${lessonId}/quiz/${data?.id}/attempt`,
+                );
+                navigate(
+                  `/course/${courseId}/lesson/${lessonId}/quiz/${data?.id}/attempt`,
+                );
+              }}
+            />
           ) : (
             <Button
               onClick={handleNext}
@@ -189,38 +180,35 @@ function Quiz() {
       <div className="bg-background/50 space-y-4 p-4 rounded-lg h-fit">
         <h5 className="text-huninn font-semibold">Questions</h5>
         <div className="flex flex-col gap-2">
-          {quiz?.questions?.map((item, index) => {
-            const attempted = isAttempted(answers?.[item.id]);
-            return (
-              <div
-                key={index}
-                className="flex items-center justify-between w-full border rounded-xl font-huninn text-sm pr-1"
+          {quiz?.questions?.map((item, index) => (
+            <div
+              key={index}
+              className="flex items-center justify-between w-full border rounded-xl font-huninn text-sm pr-1"
+            >
+              <button
+                className="pl-3 py-2 flex-1 text-left cursor-pointer"
+                onClick={() => setCurrentQuestion({ ...item, index })}
               >
-                <button
-                  className="pl-3 py-2 flex-1 text-left cursor-pointer"
-                  onClick={() => setCurrentQuestion({ ...item, index })}
-                >
-                  Question {index + 1}
-                </button>
-                {attempted && (
-                  <span className="bg-success-soft text-success rounded-full p-1 mr-1">
-                    <Check size="12" strokeWidth="3" />
-                  </span>
-                )}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => handleMarkForReview(item.id)}
-                  isIconOnly
-                >
-                  <Bookmark
-                    className="text-warning"
-                    fill={item.markedForReview ? "currentColor" : "none"}
-                  />
-                </Button>
-              </div>
-            );
-          })}
+                Question {index + 1}
+              </button>
+              {answers?.[index]?.answer && (
+                <span className="bg-success-soft text-success rounded-full p-1 mr-1">
+                  <Check size="12" strokeWidth="3" />
+                </span>
+              )}
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => handleMarkForReview(item.id)}
+                isIconOnly
+              >
+                <Bookmark
+                  className="text-warning"
+                  fill={item.markedForReview ? "currentColor" : "none"}
+                />
+              </Button>
+            </div>
+          ))}
         </div>
       </div>
     </div>

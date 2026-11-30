@@ -110,11 +110,25 @@ async function configureDB() {
             option TEXT NOT NULL,
             correct BOOLEAN NOT NULL DEFAULT false,
             correct_order INT,
-            match_option_id INT REFERENCES options(id)
+            match_option INT 
         );
     `);
 
   console.log("Quiz options table created", options);
+
+  const { rows: attempts } = await query(`
+    CREATE TABLE IF NOT EXISTS attempts (
+        id SERIAL PRIMARY KEY NOT NULL,
+        quiz INT NOT NULL REFERENCES quizzes(id),
+        user INT NOT NULL REFERENCES users(id),
+        score DECIMAL(10, 2),
+        answers JSONB,
+        total_marks INT NOT NULL,
+        passed BOOLEAN DEFAULT false,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+    );`);
+
+  console.log("Quiz attempts table created", attempts);
 
   const { rows: reviews } = await query(`
         CREATE TABLE IF NOT EXISTS reviews (

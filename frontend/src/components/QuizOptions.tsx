@@ -210,8 +210,8 @@ function QuizOptions({ type, answer, options, questionId }: QuizOptionsProps) {
               questionId={questionId}
               deleteDisabled={options.length <= 4}
               onDelete={() => {
-                if (item.match_option_id)
-                  removeOption(questionId, item.match_option_id);
+                if (item.match_option)
+                  removeOption(questionId, item.match_option);
                 removeOption(questionId, item.id);
               }}
               key={item.id}

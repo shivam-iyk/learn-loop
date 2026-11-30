@@ -47,6 +47,7 @@ function OptionRow({
         <Button
           variant="tertiary"
           ref={handleRef}
+          size="sm"
           className="hover:cursor-grab"
           isIconOnly
         >
@@ -55,6 +56,7 @@ function OptionRow({
       )}
       {!hideDelete && (
         <Button
+          size="sm"
           variant="danger-soft"
           isIconOnly
           isDisabled={deleteDisabled}

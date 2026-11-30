@@ -19,7 +19,7 @@ export interface Option {
   option: string;
   correct?: boolean;
   correct_order?: number;
-  match_option_id?: number;
+  match_option?: number;
 }
 
 export interface QuizI {

@@ -49,7 +49,7 @@ function Question({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex max-sm:flex-col gap-2 items-end">
+      <div className="flex max-sm:flex-col gap-2 sm:items-end">
         <Select
           name={`question-type-${id}`}
           value={type}

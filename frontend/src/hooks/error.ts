@@ -180,6 +180,11 @@ const ERROR_MAP: Record<string, ParsedError> = {
     message: "Course with 0 lessons cannot be published",
     description: "Please add more lessons to continue",
   },
+  INVALID_PARAMS: {
+    message: "Something went wrong",
+    description: "Please try again later",
+    invalidate: ["quiz", "lessons"],
+  },
 };
 
 export function parseApiError(error: ApiError | null | undefined): ParsedError {

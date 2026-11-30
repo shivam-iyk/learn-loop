@@ -85,13 +85,13 @@ export const createQuizSlice: StateCreator<QuizSlice> = (set, get) => ({
           id: lastOptionId + 1,
           option: "",
           correct: false,
-          match_option_id: lastOptionId + 2,
+          match_option: lastOptionId + 2,
         },
         {
           id: lastOptionId + 2,
           option: "",
           correct: false,
-          match_option_id: lastOptionId + 1,
+          match_option: lastOptionId + 1,
         },
       );
     } else if (type === "order") {
@@ -182,22 +182,22 @@ export const createQuizSlice: StateCreator<QuizSlice> = (set, get) => ({
           {
             id: lastOptionId + 1,
             option: "",
-            match_option_id: lastOptionId + 2,
+            match_option: lastOptionId + 2,
           },
           {
             id: lastOptionId + 2,
             option: "",
-            match_option_id: lastOptionId + 1,
+            match_option: lastOptionId + 1,
           },
           {
             id: lastOptionId + 3,
             option: "",
-            match_option_id: lastOptionId + 4,
+            match_option: lastOptionId + 4,
           },
           {
             id: lastOptionId + 4,
             option: "",
-            match_option_id: lastOptionId + 3,
+            match_option: lastOptionId + 3,
           },
         );
       } else if (value === "fill") {
@@ -362,8 +362,8 @@ export const createQuizSlice: StateCreator<QuizSlice> = (set, get) => ({
           const options = lefts.flatMap((left, i) => {
             const right = reordered[i];
             return [
-              { ...left, match_option_id: right.id },
-              { ...right, match_option_id: left.id },
+              { ...left, match_option: right.id },
+              { ...right, match_option: left.id },
             ];
           });
 

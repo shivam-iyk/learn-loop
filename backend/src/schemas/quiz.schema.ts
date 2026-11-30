@@ -1,4 +1,5 @@
 import z from "zod";
+import { idSchema } from "./param.schema";
 
 export const quizSchema = z.object({
   pass_mark: z.number().nonnegative(),
@@ -44,15 +45,47 @@ export const quizSchema = z.object({
                 .max(255, "Option cannot be more than 255 characters"),
               correct: z.boolean().default(false),
               correct_order: z.number().nullable().default(null),
-              match_option_id: z
-                .number()
-                .nonnegative()
-                .nullable()
-                .default(null),
+              match_option: z.number().nonnegative().nullable().default(null),
             }),
           )
           .default([]),
       }),
     )
     .min(1, "At least one question is required"),
+});
+
+const baseAnswerSchema = z.object({
+  questionId: idSchema,
+});
+
+export const evaluateQuizSchema = z.object({
+  quiz: idSchema,
+  answers: z.array(
+    z.discriminatedUnion("type", [
+      baseAnswerSchema.extend({
+        type: z.literal("true_false"),
+        answer: z.boolean(),
+      }),
+      baseAnswerSchema.extend({
+        type: z.literal("single_choice"),
+        answer: idSchema,
+      }),
+      baseAnswerSchema.extend({
+        type: z.literal("multiple_choice"),
+        answer: z.array(idSchema),
+      }),
+      baseAnswerSchema.extend({
+        type: z.literal("fill"),
+        answer: z.string(),
+      }),
+      baseAnswerSchema.extend({
+        type: z.literal("order"),
+        answer: z.array(idSchema),
+      }),
+      baseAnswerSchema.extend({
+        type: z.literal("match"),
+        answer: z.array(idSchema),
+      }),
+    ]),
+  ),
 });

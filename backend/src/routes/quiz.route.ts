@@ -1,13 +1,22 @@
 import { Router } from "express";
-import { getAnswers, getQuiz } from "../controllers/quiz.controller";
+import {
+  evaluateQuiz,
+  getAnswers,
+  getAttempt,
+  getQuiz,
+} from "../controllers/quiz.controller";
 import verifyJWT from "../middlewares/auth.middleware";
 
 const router = Router();
 
 router.use(verifyJWT);
 
-router.get("/:lessonId", getQuiz);
+router.get("/", getQuiz);
 
 router.get("/answers/:quizId", getAnswers);
+
+router.post("/attempt", evaluateQuiz);
+
+router.get("/:quizId/attempt", getAttempt);
 
 export default router;
